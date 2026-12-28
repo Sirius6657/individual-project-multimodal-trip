@@ -1,42 +1,47 @@
-from dotenv import load_dotenv
-import os
+from __future__ import annotations
+
 import streamlit as st
 
-load_dotenv(override=True)  # 本地：读 .env；云端：没有这个文件，自动跳过，不报错
+from core.loader import DEFAULT_ROUTE_DIR, load_route_pack
 
+st.set_page_config(
+    page_title="多模式城际出行决策看板",
+    page_icon="🧭",
+    layout="wide",
+)
 
-def get_key(name: str):
-    """兼容写法：本地从 .env 读，云端从 Streamlit Secrets 读——同一份代码两处都能跑"""
-    value = os.getenv(name)        # ① 先试本地：.env 已被 load_dotenv 装进环境变量
-    if value:
-        return value
-    try:
-        return st.secrets[name]    # ② 再试云端：从平台 Secrets 读
-    except Exception:
-        return None                # ③ 两处都没有 → 返回 None，交给下面的提示逻辑
+st.title("多模式城际出行方案的比较与推荐")
+st.caption("以沈阳—成都为案例 · 框架可配置其他路线 · 当前阶段：仓库骨架，等待接入数据")
 
+with st.sidebar:
+    st.header("我的条件")
+    st.caption("数据接入后启用输入")
+    st.selectbox("出发日期", ["待接入数据"], disabled=True)
+    st.number_input("心理价位（元）", min_value=0.0, value=1200.0, step=50.0, disabled=True)
+    st.number_input("时间价值（元/小时）", min_value=0.0, value=30.0, step=5.0, disabled=True)
+    st.slider("最多换乘次数", 0, 1, 1, disabled=True)
 
-def key_source(name: str) -> str:
-    """只报「从哪条通道取到的」，用于排障；绝不显示密钥本身的值"""
-    if os.getenv(name):
-        return "本地 .env"
-    try:
-        st.secrets[name]
-        return "云端 Secrets"
-    except Exception:
-        return "都没有"
+try:
+    pack = load_route_pack(DEFAULT_ROUTE_DIR)
+    route = pack.route
+    st.success(
+        f"路线包已加载：{route.get('title', route.get('route_id', '未命名'))}"
+        f"（数据状态：{route.get('data_version', '未知')}）"
+    )
+    col1, col2, col3 = st.columns(3)
+    col1.metric("路线", route.get("route_id", "-"))
+    col2.metric("已接入交通记录", len(pack.segments))
+    col3.metric("出发日期", len(route.get("travel_dates", [])))
+except Exception as exc:  # pragma: no cover - visible only in Streamlit
+    st.error(f"路线包加载失败：{exc}")
 
+st.info("当前是骨架版本：数据、方案生成、指标计算和图表将在下一步接入。")
 
-DEEPSEEK_API_KEY = get_key("DEEPSEEK_API_KEY")
-
-st.title("我的第一个云端应用")
-st.write("这是我在数据分析课上部署的第一个 Streamlit 应用。")
-
-years = st.slider("投资年限（年）", 1, 30, 10)
-rate = st.slider("年化收益率（%）", 1, 20, 5)
-result = 10000 * (1 + rate / 100) ** years
-st.metric("1 万元到期本息", f"{result:,.0f} 元")
-
-with st.sidebar.expander("🔧 密钥体检（部署排障用）"):
-    st.write("DEEPSEEK_API_KEY：", "已配置" if DEEPSEEK_API_KEY else "❌ 缺失")
-    st.caption(f"密钥来源：{key_source('DEEPSEEK_API_KEY')}")
+st.subheader("网页计划呈现")
+left, middle, right = st.columns(3)
+with left:
+    st.markdown("**① 结论卡**\n\n直飞基线、推荐方案、节省金额、额外耗时、心理价位判断")
+with middle:
+    st.markdown("**② 主图与方案表**\n\n额外耗时—节省金额散点图；方式序列、总价、耗时、风险")
+with right:
+    st.markdown("**③ 方案详情**\n\n分段时刻、换乘缓冲、价格来源、数据采集时间与局限")

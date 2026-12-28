@@ -1,0 +1,25 @@
+{
+  "route_id": "shenyang_chengdu",
+  "title": "沈阳—成都",
+  "data_version": "snapshot-2026-12-28",
+  "origin": {
+    "city": "沈阳",
+    "airports": ["SHE"],
+    "stations": ["SYT"]
+  },
+  "destination": {
+    "city": "成都",
+    "airports": ["TFU", "CTU"],
+    "stations": ["CDW"]
+  },
+  "hubs": [
+    {"city": "北京", "airports": ["PEK", "PKX"], "stations": ["BJP"]},
+    {"city": "西安", "airports": ["XIY"], "stations": ["XAY"]},
+    {"city": "武汉", "airports": ["WUH"], "stations": ["WHN"]}
+  ],
+  "travel_dates": ["2027-01-10"],
+  "modes": ["flight", "train"],
+  "max_legs": 2,
+  "max_transfers": 1,
+  "notes": "路线包模板；先用 5 个未来出发日，后续可扩展。"
+}
