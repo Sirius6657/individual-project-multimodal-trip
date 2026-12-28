@@ -1,0 +1,513 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 04:42:00",
+                "arrStationCode": "IFP",
+                "arrStationName": "北京朝阳站",
+                "arrStationShortName": "北京朝阳",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 01:53:00",
+                "depStationCode": "SYT",
+                "depStationName": "沈阳站",
+                "depStationShortName": "沈阳",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "169",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T4120",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 07:00:00",
+                "arrStationCode": "VNP",
+                "arrStationName": "北京南站",
+                "arrStationShortName": "北京南",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "110100",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-01 06:49:00",
+                "depStationCode": "YUP",
+                "depStationName": "亦庄站",
+                "depStationShortName": "亦庄",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "11",
+                "marketingTransportName": "高铁",
+                "marketingTransportNo": "G6608",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "307",
+            "transferDuration": "127"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1b5GcH",
+        "price": "267.50",
+        "totalDuration": "307"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 13:57:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 06:56:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "421",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "Z132",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "421",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1Uvxn7",
+        "price": "98.00",
+        "totalDuration": "421"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 21:20:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 15:13:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "367",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "Z158",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "367",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0CztRX",
+        "price": "98.00",
+        "totalDuration": "367"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 22:38:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 15:52:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "406",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "Z114",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "406",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2UdkVz",
+        "price": "98.00",
+        "totalDuration": "406"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 21:56:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 13:27:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "509",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "N184",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "509",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0wUiD9",
+        "price": "102.00",
+        "totalDuration": "509"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "211400",
+                "arrCityName": "葫芦岛",
+                "arrDateTime": "2027-01-01 16:38:00",
+                "arrStationCode": "SND",
+                "arrStationName": "绥中北站",
+                "arrStationShortName": "绥中北",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 14:39:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "119",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T1288",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 21:20:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "211400",
+                "depCityName": "葫芦岛",
+                "depDateTime": "2027-01-01 17:53:00",
+                "depStationCode": "SND",
+                "depStationName": "绥中北站",
+                "depStationShortName": "绥中北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "207",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "Z158",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "401",
+            "transferDuration": "75"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2z5u1P",
+        "price": "155.00",
+        "totalDuration": "401"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-02 06:11:00",
+                "arrStationCode": "FTP",
+                "arrStationName": "北京丰台站",
+                "arrStationShortName": "北京丰台",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 18:20:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "711",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "V1550",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬卧",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "711",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1remhZ",
+        "price": "221.00",
+        "totalDuration": "711"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 09:46:00",
+                "arrStationCode": "BJP",
+                "arrStationName": "北京站",
+                "arrStationShortName": "北京",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 03:08:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "398",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "N48",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "398",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0kR0Iu",
+        "price": "98.00",
+        "totalDuration": "398"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "130200",
+                "arrCityName": "唐山",
+                "arrDateTime": "2027-01-01 08:15:00",
+                "arrStationCode": "FUP",
+                "arrStationName": "唐山北站",
+                "arrStationShortName": "唐山北",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 03:08:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "307",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "N48",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 10:26:00",
+                "arrStationCode": "BJP",
+                "arrStationName": "北京站",
+                "arrStationShortName": "北京",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "130200",
+                "depCityName": "唐山",
+                "depDateTime": "2027-01-01 08:44:00",
+                "depStationCode": "FUP",
+                "depStationName": "唐山北站",
+                "depStationShortName": "唐山北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "102",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "V984",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "438",
+            "transferDuration": "29"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0Ko51Q",
+        "price": "101.50",
+        "totalDuration": "438"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "110100",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-01 10:52:00",
+                "arrStationCode": "BJP",
+                "arrStationName": "北京站",
+                "arrStationShortName": "北京",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": null,
+                "depCityCode": "210100",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-01 03:21:00",
+                "depStationCode": "SBT",
+                "depStationName": "沈阳北站",
+                "depStationShortName": "沈阳北",
+                "depTerm": null,
+                "depWeekAbbrName": "周五",
+                "duration": "451",
+                "marketingTransportName": "普速",
+                "marketingTransportNo": "N298",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "硬座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "451",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0rhOcR",
+        "price": "98.00",
+        "totalDuration": "451"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}

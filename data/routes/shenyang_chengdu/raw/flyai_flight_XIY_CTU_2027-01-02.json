@@ -1,0 +1,99 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 17:05:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": false,
+                "depCityCode": "XIY",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 15:10:00",
+                "depStationCode": "XIY",
+                "depStationName": "咸阳机场",
+                "depStationShortName": "咸阳",
+                "depTerm": "T5",
+                "depWeekAbbrName": "周六",
+                "duration": "115",
+                "marketingTransportName": "南航",
+                "marketingTransportNo": "CZ6249",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "115",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2nCxrV",
+        "tags": [
+          "价格最低"
+        ],
+        "ticketPrice": "300.00",
+        "totalDuration": "115"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 22:55:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": false,
+                "depCityCode": "XIY",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 21:20:00",
+                "depStationCode": "XIY",
+                "depStationName": "咸阳机场",
+                "depStationShortName": "咸阳",
+                "depTerm": "T5",
+                "depWeekAbbrName": "周六",
+                "duration": "95",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U6532",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "95",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F25AF9e",
+        "tags": [
+          "耗时最短"
+        ],
+        "ticketPrice": "330.00",
+        "totalDuration": "95"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}

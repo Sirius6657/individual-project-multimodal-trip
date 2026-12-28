@@ -1,0 +1,184 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "BJS",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-04 23:45:00",
+                "arrStationCode": "PEK",
+                "arrStationName": "首都国际机场",
+                "arrStationShortName": "首都",
+                "arrTerm": "T3",
+                "arrWeekAbbrName": "周一",
+                "depCityAbroad": false,
+                "depCityCode": "SHE",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-04 22:00:00",
+                "depStationCode": "SHE",
+                "depStationName": "桃仙国际机场",
+                "depStationShortName": "桃仙",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周一",
+                "duration": "105",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA1636",
+                "miles": "",
+                "quantity": "3",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "105",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1z2Hw3",
+        "tags": [
+          "价格最低",
+          "耗时最短"
+        ],
+        "ticketPrice": "354.00",
+        "totalDuration": "105"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "BJS",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-04 10:45:00",
+                "arrStationCode": "PEK",
+                "arrStationName": "首都国际机场",
+                "arrStationShortName": "首都",
+                "arrTerm": "T3",
+                "arrWeekAbbrName": "周一",
+                "depCityAbroad": false,
+                "depCityCode": "SHE",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-04 09:00:00",
+                "depStationCode": "SHE",
+                "depStationName": "桃仙国际机场",
+                "depStationShortName": "桃仙",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周一",
+                "duration": "105",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA1602",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "105",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3hINqj",
+        "tags": null,
+        "ticketPrice": "601.00",
+        "totalDuration": "105"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "BJS",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-04 09:55:00",
+                "arrStationCode": "PKX",
+                "arrStationName": "大兴国际机场",
+                "arrStationShortName": "大兴",
+                "arrTerm": "",
+                "arrWeekAbbrName": "周一",
+                "depCityAbroad": false,
+                "depCityCode": "SHE",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-04 08:05:00",
+                "depStationCode": "SHE",
+                "depStationName": "桃仙国际机场",
+                "depStationShortName": "桃仙",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周一",
+                "duration": "110",
+                "marketingTransportName": "南航",
+                "marketingTransportNo": "CZ6101",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "110",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0l4UbR",
+        "tags": null,
+        "ticketPrice": "920.00",
+        "totalDuration": "110"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "BJS",
+                "arrCityName": "北京",
+                "arrDateTime": "2027-01-04 13:35:00",
+                "arrStationCode": "PEK",
+                "arrStationName": "首都国际机场",
+                "arrStationShortName": "首都",
+                "arrTerm": "T3",
+                "arrWeekAbbrName": "周一",
+                "depCityAbroad": false,
+                "depCityCode": "SHE",
+                "depCityName": "沈阳",
+                "depDateTime": "2027-01-04 11:40:00",
+                "depStationCode": "SHE",
+                "depStationName": "桃仙国际机场",
+                "depStationShortName": "桃仙",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周一",
+                "duration": "115",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA1652",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "115",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0Q6iSA",
+        "tags": null,
+        "ticketPrice": "1123.00",
+        "totalDuration": "115"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}

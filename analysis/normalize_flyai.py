@@ -9,6 +9,7 @@ import csv
 import json
 import os
 import re
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -86,6 +87,8 @@ def normalize() -> int:
         items = (data.get("data") or {}).get("itemList") or []
         raw_matches = re.findall(r"([A-Z]{3})_([A-Z]{3})", path.name)
         route_code = raw_matches[0] if raw_matches else ("", "")
+        date_match = re.search(r"(\d{4}-\d{2}-\d{2})", path.name)
+        file_travel_date = date_match.group(1) if date_match else ""
         collected_at = _collected_at(path)
         kept = 0
         for item in items:
@@ -98,13 +101,14 @@ def normalize() -> int:
                 continue
             seg = segments[0]
             mode = "flight" if kind == "flight" else "train"
+            travel_date = str(seg.get("depDateTime", ""))[:10] or file_travel_date
             price = item.get("ticketPrice", item.get("price"))
             if price is None:
                 price = ""
             rows.append(
                 {
-                    "segment_id": f"{'F' if mode == 'flight' else 'T'}-20270110-{len(rows) + 1:03d}",
-                    "travel_date": str(seg.get("depDateTime", ""))[:10],
+                    "segment_id": f"{'F' if mode == 'flight' else 'T'}-{travel_date.replace('-', '') or 'undated'}-{len(rows) + 1:03d}",
+                    "travel_date": travel_date,
                     "origin": seg.get("depCityName", ""),
                     "origin_code": seg.get("depStationCode", ""),
                     "origin_type": "airport" if mode == "flight" else "station",
@@ -150,15 +154,16 @@ def normalize() -> int:
 
     manifest = {
         "route_id": "shenyang_chengdu",
-        "travel_date": "2027-01-10",
+        "travel_dates": sorted({row["travel_date"] for row in rows if row["travel_date"]}),
         "source": "飞猪 FlyAI CLI",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "direct_rows": len(rows),
+        "direct_rows_by_date": dict(sorted(Counter(row["travel_date"] for row in rows).items())),
         "queries": manifest_queries,
         "notes": [
             "只保留 journeys[0].journeyType == 直达 的单段行程。",
-            "XIY_CTU 航班查询 status=1、无票源，未生成航线记录；已补充 XIY_CD 火车直达。",
-            "价格为查询时点参考价，非库存/出票承诺。",
+            "航班查询使用 --journey-type 1；火车结果中的中转行程不写入 segments.csv。",
+            "价格均为查询时点参考价，不是库存或出票承诺；个别日期/航线的直达航班可能缺失。",
         ],
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

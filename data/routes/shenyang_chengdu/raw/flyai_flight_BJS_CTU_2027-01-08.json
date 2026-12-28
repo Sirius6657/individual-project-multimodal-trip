@@ -1,0 +1,443 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 09:50:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T1",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 06:55:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T2",
+                "depWeekAbbrName": "周五",
+                "duration": "175",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U8892",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "175",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0QnoDN",
+        "tags": [
+          "价格最低"
+        ],
+        "ticketPrice": "489.00",
+        "totalDuration": "175"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:25:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T1",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 07:40:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T2",
+                "depWeekAbbrName": "周五",
+                "duration": "165",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U8900",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "165",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3fZ7ZZ",
+        "tags": [
+          "耗时最短"
+        ],
+        "ticketPrice": "608.00",
+        "totalDuration": "165"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 11:55:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 09:00:00",
+                "depStationCode": "PKX",
+                "depStationName": "大兴国际机场",
+                "depStationShortName": "大兴",
+                "depTerm": "",
+                "depWeekAbbrName": "周五",
+                "duration": "175",
+                "marketingTransportName": "中联航",
+                "marketingTransportNo": "KN5161",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "175",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2OT5g6",
+        "tags": null,
+        "ticketPrice": "490.00",
+        "totalDuration": "175"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 11:20:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 08:30:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T2",
+                "depWeekAbbrName": "周五",
+                "duration": "170",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U6880",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "170",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4cFlvC",
+        "tags": null,
+        "ticketPrice": "608.00",
+        "totalDuration": "170"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 11:55:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 09:00:00",
+                "depStationCode": "PKX",
+                "depStationName": "大兴国际机场",
+                "depStationShortName": "大兴",
+                "depTerm": "",
+                "depWeekAbbrName": "周五",
+                "duration": "175",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU6643",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "175",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4DISM6",
+        "tags": null,
+        "ticketPrice": "570.00",
+        "totalDuration": "175"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:00:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 07:00:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "180",
+                "marketingTransportName": "深航",
+                "marketingTransportNo": "ZH9195",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "180",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0eAlCn",
+        "tags": null,
+        "ticketPrice": "540.00",
+        "totalDuration": "180"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 09:55:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 07:00:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "175",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA4182",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "175",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4TJ9n8",
+        "tags": null,
+        "ticketPrice": "611.00",
+        "totalDuration": "175"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 20:35:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 17:45:00",
+                "depStationCode": "PKX",
+                "depStationName": "大兴国际机场",
+                "depStationShortName": "大兴",
+                "depTerm": "",
+                "depWeekAbbrName": "周五",
+                "duration": "170",
+                "marketingTransportName": "厦航",
+                "marketingTransportNo": "MF8469",
+                "miles": "",
+                "quantity": "3",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "170",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1SCTcq",
+        "tags": null,
+        "ticketPrice": "639.00",
+        "totalDuration": "170"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 21:00:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 18:00:00",
+                "depStationCode": "PKX",
+                "depStationName": "大兴国际机场",
+                "depStationShortName": "大兴",
+                "depTerm": "",
+                "depWeekAbbrName": "周五",
+                "duration": "180",
+                "marketingTransportName": "中联航",
+                "marketingTransportNo": "KN5157",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "180",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1GG2DO",
+        "tags": null,
+        "ticketPrice": "532.00",
+        "totalDuration": "180"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:25:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "BJS",
+                "depCityName": "北京",
+                "depDateTime": "2027-01-08 07:25:00",
+                "depStationCode": "PEK",
+                "depStationName": "首都国际机场",
+                "depStationShortName": "首都",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "180",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA1405",
+                "miles": "",
+                "quantity": "8",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "180",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2v9lUO",
+        "tags": null,
+        "ticketPrice": "611.00",
+        "totalDuration": "180"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}

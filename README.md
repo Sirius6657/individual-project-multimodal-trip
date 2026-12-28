@@ -19,11 +19,12 @@
 
 - `app.py`：Streamlit 决策看板，含条件输入、直飞基线、结论卡、核心散点图、候选方案表、方案详情与数据局限；
 - `core/`：数据模型、加载器、候选方案生成、换乘缓冲、指标计算和图表/规则解释；
-- `data/routes/shenyang_chengdu/`：已接入 **1 个出发日（2027-01-10）** 的小范围真实快照：89 条直达交通记录（50 条航班、39 条火车），原始 JSON 和采集清单均已保存；
+- `data/routes/shenyang_chengdu/`：已接入 **5 个出发日（2027-01-01、01-02、01-04、01-08、01-10）** 的 FlyAI 查询快照：406 条直达交通记录，原始 JSON 和采集清单均已保存；
 - `tests/`：加载、指标、换乘和候选生成测试；
-- `analysis/normalize_flyai.py`：把 FlyAI 原始 JSON 标准化为 `segments.csv` 的脚本。
+- `analysis/collect_flyai.py`：通过 `run.sh` 调用 FlyAI CLI 批量采集航班/火车快照；
+- `analysis/normalize_flyai.py`：把 FlyAI 原始 JSON 标准化为多日期 `segments.csv` 的脚本。
 
-下一步可扩展到更多未来出发日，再补充用户测试和报告/PPT 材料。
+下一步可补充用户测试、参考价/论坛定性和报告/PPT 材料。
 
 ## 数据口径
 
@@ -97,4 +98,4 @@ python -m unittest discover -s tests -v
 
 - 页面已可展示直飞基线、候选方案、额外耗时—节省金额图、方案详情与数据来源；
 - 每条推荐都能说明数字来源和局限；
-- 后续目标：扩展到 5 个未来出发日，并补充用户测试与报告/PPT 材料。
+- 已扩展到 5 个未来出发日；后续目标：补充用户测试与报告/PPT 材料。

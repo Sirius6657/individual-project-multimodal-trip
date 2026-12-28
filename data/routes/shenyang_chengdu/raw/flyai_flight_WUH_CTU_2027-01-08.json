@@ -1,0 +1,443 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 12:40:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 10:45:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T2",
+                "depWeekAbbrName": "周五",
+                "duration": "115",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U6752",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "115",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4EnQvQ",
+        "tags": [
+          "耗时最短"
+        ],
+        "ticketPrice": "360.00",
+        "totalDuration": "115"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:50:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 08:50:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "120",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU2653",
+                "miles": "",
+                "quantity": "1",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "120",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0uIHZa",
+        "tags": null,
+        "ticketPrice": "290.00",
+        "totalDuration": "120"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 18:20:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 16:25:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T2",
+                "depWeekAbbrName": "周五",
+                "duration": "115",
+                "marketingTransportName": "川航",
+                "marketingTransportNo": "3U6754",
+                "miles": "",
+                "quantity": "2",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "115",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4MFZlU",
+        "tags": null,
+        "ticketPrice": "370.00",
+        "totalDuration": "115"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 11:55:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 09:55:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "120",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU2611",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "120",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F0H3TEq",
+        "tags": null,
+        "ticketPrice": "350.00",
+        "totalDuration": "120"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 09:55:00",
+                "arrStationCode": "CTU",
+                "arrStationName": "双流国际机场",
+                "arrStationShortName": "双流",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 07:50:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "125",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA8261",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "125",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3Q7S8N",
+        "tags": null,
+        "ticketPrice": "312.00",
+        "totalDuration": "125"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 23:10:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 21:00:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "130",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU2526",
+                "miles": "",
+                "quantity": "5",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "130",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F3GY47X",
+        "tags": null,
+        "ticketPrice": "290.00",
+        "totalDuration": "130"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:15:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 08:00:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "135",
+                "marketingTransportName": "国航",
+                "marketingTransportNo": "CA8293",
+                "miles": "",
+                "quantity": "10",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "135",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4AoJT1",
+        "tags": [
+          "价格最低"
+        ],
+        "ticketPrice": "262.00",
+        "totalDuration": "135"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 10:40:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 08:25:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "135",
+                "marketingTransportName": "南航",
+                "marketingTransportNo": "CZ8271",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "135",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1SNCPx",
+        "tags": null,
+        "ticketPrice": "280.00",
+        "totalDuration": "135"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 21:40:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 19:30:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "130",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU2657",
+                "miles": "",
+                "quantity": "9",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "130",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F12bGDT",
+        "tags": null,
+        "ticketPrice": "342.00",
+        "totalDuration": "130"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "CTU",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-08 15:35:00",
+                "arrStationCode": "TFU",
+                "arrStationName": "天府机场",
+                "arrStationShortName": "天府",
+                "arrTerm": "T2",
+                "arrWeekAbbrName": "周五",
+                "depCityAbroad": false,
+                "depCityCode": "WUH",
+                "depCityName": "武汉",
+                "depDateTime": "2027-01-08 13:25:00",
+                "depStationCode": "WUH",
+                "depStationName": "天河国际机场",
+                "depStationShortName": "天河",
+                "depTerm": "T3",
+                "depWeekAbbrName": "周五",
+                "duration": "130",
+                "marketingTransportName": "东航",
+                "marketingTransportNo": "MU2651",
+                "miles": "",
+                "quantity": "3",
+                "seatClassName": "经济舱",
+                "stopInfos": null,
+                "transportType": "飞机"
+              }
+            ],
+            "totalDuration": "130",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2Vl16o",
+        "tags": null,
+        "ticketPrice": "352.00",
+        "totalDuration": "130"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}

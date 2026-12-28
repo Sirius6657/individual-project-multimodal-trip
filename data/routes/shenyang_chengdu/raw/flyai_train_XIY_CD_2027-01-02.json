@@ -1,0 +1,513 @@
+{
+  "data": {
+    "itemList": [
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 09:01:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 05:35:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "206",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K977",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "206",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1DyKie",
+        "price": "237.00",
+        "totalDuration": "206"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 08:57:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 05:30:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "207",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K973",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "207",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2Z6xmY",
+        "price": "237.00",
+        "totalDuration": "207"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510800",
+                "arrCityName": "广元",
+                "arrDateTime": "2027-01-02 07:22:00",
+                "arrStationCode": "GYW",
+                "arrStationName": "广元站",
+                "arrStationShortName": "广元",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 05:30:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "112",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K973",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 09:01:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "510800",
+                "depCityName": "广元",
+                "depDateTime": "2027-01-02 07:37:00",
+                "depStationCode": "GYW",
+                "depStationName": "广元站",
+                "depStationShortName": "广元",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "84",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K977",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "211",
+            "transferDuration": "15"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2t2m0B",
+        "price": "237.00",
+        "totalDuration": "211"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510700",
+                "arrCityName": "绵阳",
+                "arrDateTime": "2027-01-02 08:16:00",
+                "arrStationCode": "MYW",
+                "arrStationName": "绵阳站",
+                "arrStationShortName": "绵阳",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 05:30:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "166",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K973",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 09:30:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "510700",
+                "depCityName": "绵阳",
+                "depDateTime": "2027-01-02 08:45:00",
+                "depStationCode": "MYW",
+                "depStationName": "绵阳站",
+                "depStationShortName": "绵阳",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "45",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T2243",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "240",
+            "transferDuration": "29"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F37NAB4",
+        "price": "246.00",
+        "totalDuration": "240"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 09:46:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 06:13:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "213",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K955",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "213",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1vvPX1",
+        "price": "269.00",
+        "totalDuration": "213"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 11:06:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 07:33:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "213",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T3437",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "213",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4YM2xV",
+        "price": "263.00",
+        "totalDuration": "213"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 17:19:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 13:38:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "221",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T1831",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "221",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1LkaLU",
+        "price": "263.00",
+        "totalDuration": "221"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 14:08:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 10:37:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "211",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T2241",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "211",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F2O0V4g",
+        "price": "269.00",
+        "totalDuration": "211"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "中转",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510600",
+                "arrCityName": "德阳",
+                "arrDateTime": "2027-01-02 16:52:00",
+                "arrStationCode": "DYW",
+                "arrStationName": "德阳站",
+                "arrStationShortName": "德阳",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 13:38:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "194",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T1831",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              },
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 17:36:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "510600",
+                "depCityName": "德阳",
+                "depDateTime": "2027-01-02 17:10:00",
+                "depStationCode": "DYW",
+                "depStationName": "德阳站",
+                "depStationShortName": "德阳",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "26",
+                "marketingTransportName": "快",
+                "marketingTransportNo": "K6179",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "238",
+            "transferDuration": "18"
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F1ArKAO",
+        "price": "263.00",
+        "totalDuration": "238"
+      },
+      {
+        "journeys": [
+          {
+            "journeyType": "直达",
+            "segments": [
+              {
+                "arrCityAbroad": false,
+                "arrCityCode": "510100",
+                "arrCityName": "成都",
+                "arrDateTime": "2027-01-02 23:17:00",
+                "arrStationCode": "ICW",
+                "arrStationName": "成都东站",
+                "arrStationShortName": "成都东",
+                "arrTerm": null,
+                "arrWeekAbbrName": "周六",
+                "depCityAbroad": null,
+                "depCityCode": "610100",
+                "depCityName": "西安",
+                "depDateTime": "2027-01-02 19:43:00",
+                "depStationCode": "EAY",
+                "depStationName": "西安北站",
+                "depStationShortName": "西安北",
+                "depTerm": null,
+                "depWeekAbbrName": "周六",
+                "duration": "214",
+                "marketingTransportName": "特",
+                "marketingTransportNo": "T3285",
+                "miles": null,
+                "quantity": null,
+                "seatClassName": "二等座",
+                "stopInfos": null,
+                "transportType": "火车"
+              }
+            ],
+            "totalDuration": "214",
+            "transferDuration": ""
+          }
+        ],
+        "jumpUrl": "https://router.feizhu.com/multi/webview?url=https%3A%2F%2Frouter.feizhu.com%2Fws%2F4SypgO",
+        "price": "269.00",
+        "totalDuration": "214"
+      }
+    ]
+  },
+  "message": "success",
+  "status": 0,
+  "systemMessage": null
+}
