@@ -50,6 +50,7 @@ with st.sidebar:
         ["已有快照", "在线查询任意日期"],
         index=0,
     )
+    refresh_online = False
     if date_mode == "已有快照":
         travel_date = st.selectbox("出发日期", travel_dates)
         active_date = travel_date
@@ -63,6 +64,11 @@ with st.sidebar:
             value=default_date,
             min_value=today,
             key="online_date_picker",
+        )
+        refresh_online = st.checkbox(
+            "忽略缓存，重新在线查询",
+            value=False,
+            help="不勾选时优先读本地缓存；勾选后强制重新调用 FlyAI。",
         )
         if st.button("查询并生成方案", type="primary", use_container_width=True):
             st.session_state["query_date"] = picked_date.isoformat()
@@ -100,7 +106,7 @@ with st.sidebar:
     st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
 
 try:
-    outcome = service.get_segments(active_date)
+    outcome = service.get_segments(active_date, refresh=refresh_online)
 except QueryUnavailable as exc:
     st.error(f"无法获取 {active_date} 的数据：{exc}")
     st.caption(
