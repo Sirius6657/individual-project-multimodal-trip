@@ -17,6 +17,7 @@
     {"city": "西安", "airports": ["XIY"], "stations": ["XAY"]},
     {"city": "武汉", "airports": ["WUH"], "stations": ["WHN"]}
   ],
+  "tourist_cities": ["北京", "西安", "武汉"],
   "travel_dates": ["2027-01-01", "2027-01-02", "2027-01-04", "2027-01-08", "2027-01-10"],
   "modes": ["flight", "train"],
   "max_legs": 2,

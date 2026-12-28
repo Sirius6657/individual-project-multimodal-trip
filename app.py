@@ -6,8 +6,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-from core.charts import savings_vs_extra_time_chart
-from core.explain import explain_scheme
+from core.charts import price_vs_duration_chart
 from core.generator import (
     build_schemes,
     required_transfer_minutes,
@@ -23,6 +22,11 @@ from core.online import (
     QueryService,
     QueryUnavailable,
 )
+from core.recommend import (
+    mode_family,
+    recommendation_reasons,
+    select_primary_schemes,
+)
 
 st.set_page_config(
     page_title="多模式城际出行决策看板",
@@ -34,6 +38,7 @@ st.title("多模式城际出行方案的比较与推荐")
 st.caption(
     "以沈阳—成都为案例 · 框架与数据按路线包组织 · 支持查询快照与按需在线查询，不是实时订票系统"
 )
+
 
 def _get_flyai_secret() -> str | None:
     try:
@@ -109,7 +114,7 @@ with st.sidebar:
         min_value=0.0,
         value=30.0,
         step=5.0,
-        help="你愿意为少花 1 小时多支付的金额。",
+        help="当前版本暂保留该参数，主推方案暂不按它排序；后续再调整。",
     )
     max_transfers = st.slider(
         "最多换乘次数",
@@ -118,12 +123,11 @@ with st.sidebar:
         value=1,
         help="0=只看直达；1=允许一次换乘。",
     )
+    st.caption("当前版本的主推方案不按时间价值排序；时间价值参数仅暂时保留。")
     if len(travel_dates) == 1:
         st.caption(f"当前仅接入 {len(travel_dates)} 个出发日的快照。")
     st.divider()
-    st.caption(
-        "数据版本：" + str(route.get("data_version", "-"))
-    )
+    st.caption("数据版本：" + str(route.get("data_version", "-")))
     st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
 
 try:
@@ -180,30 +184,86 @@ def scheme_label(scheme: Scheme) -> str:
     return f"{scheme.scheme_id} · {mode_label(scheme)} · {services}"
 
 
+def place_label(city: str, code: str, name: str, kind: str, term: str = "") -> str:
+    """Show city, airport/station name and code; no AMap coordinates yet."""
+    city = (city or "").strip()
+    code = (code or "").strip()
+    name = (name or "").strip()
+    if name and name != city:
+        base = f"{city} {name}".strip()
+    elif city:
+        base = city
+    elif name:
+        base = name
+    elif kind == "airport":
+        base = "机场未命名"
+    elif kind == "station":
+        base = "车站未命名"
+    else:
+        base = "地点未知"
+    if code:
+        base += f"（{code}）"
+    if term:
+        base += f" {term}"
+    return base
+
+
+def leg_origin_label(leg) -> str:
+    return place_label(leg.origin, leg.origin_code, leg.origin_name, leg.origin_type, leg.origin_term)
+
+
+def leg_destination_label(leg) -> str:
+    return place_label(
+        leg.destination,
+        leg.destination_code,
+        leg.destination_name,
+        leg.destination_type,
+        leg.destination_term,
+    )
+
+
+def render_itinerary(scheme: Scheme) -> None:
+    """Render segment times, places and transfer buffer details."""
+    for index, leg in enumerate(scheme.legs, start=1):
+        mode_text = "航班" if leg.mode == "flight" else "火车"
+        depart = leg.depart_time.strftime("%m-%d %H:%M") if leg.depart_time else "时间未知"
+        arrive = leg.arrive_time.strftime("%m-%d %H:%M") if leg.arrive_time else "时间未知"
+        st.markdown(f"**{index}. {mode_text} {leg.service_no or '未命名'}**")
+        st.write(f"出发：{leg_origin_label(leg)} · {depart}")
+        price_text = f"¥{leg.price_cny:.0f}" if leg.price_cny is not None else "价格未知"
+        duration_text = f"{leg.duration_min} 分钟" if leg.duration_min is not None else "时长未知"
+        st.write(f"到达：{leg_destination_label(leg)} · {arrive} · {duration_text} · {price_text}")
+        if index < len(scheme.legs):
+            next_leg = scheme.legs[index]
+            wait = transfer_wait_minutes(leg, next_leg)
+            required = required_transfer_minutes(leg, next_leg)
+            wait_text = f"{wait} 分钟" if wait is not None else "时间未知"
+            next_depart = (
+                next_leg.depart_time.strftime("%m-%d %H:%M")
+                if next_leg.depart_time
+                else "时间未知"
+            )
+            if leg.destination_code == next_leg.origin_code:
+                st.info(
+                    f"转机/换乘：{leg_destination_label(leg)}；到达 {arrive}，"
+                    f"下一段 {next_depart} 出发，等待 {wait_text}；"
+                    f"规则最小缓冲 {required} 分钟。"
+                )
+            else:
+                st.warning(
+                    f"转机/换乘涉及不同地点：{leg_destination_label(leg)} → "
+                    f"{leg_origin_label(next_leg)}；到达 {arrive}，下一段 {next_depart} 出发，"
+                    f"等待 {wait_text}；规则最小缓冲 {required} 分钟。"
+                )
+
+
 rows: list[dict] = []
-comparison_by_id: dict[str, dict] = {}
 for scheme in schemes:
     if scheme.total_price_cny is None or scheme.total_duration_min is None:
         continue
     comparison = compare_to_baseline(scheme, baseline)
-    comparison_by_id[scheme.scheme_id] = comparison
     saving = comparison["saving_cny"]
     extra_time = comparison["extra_time_min"]
-    saved_per_hour = comparison["saved_per_hour"]
-    if saved_per_hour is not None and (
-        saved_per_hour == float("inf") or saved_per_hour != saved_per_hour
-    ):
-        saved_per_hour = None
-    effective_cost = (
-        scheme.total_price_cny
-        + float(time_value) * (scheme.total_duration_min / 60.0)
-    )
-    if extra_time is not None and extra_time <= 0:
-        time_judgement = "不慢于直飞"
-    elif saved_per_hour is not None and saved_per_hour >= float(time_value):
-        time_judgement = "值得多花时间"
-    else:
-        time_judgement = "时间价值不划算"
     rows.append(
         {
             "scheme_id": scheme.scheme_id,
@@ -212,13 +272,8 @@ for scheme in schemes:
             "total_price_cny": scheme.total_price_cny,
             "total_duration_h": scheme.total_duration_min / 60.0,
             "saving_cny": saving,
-            "extra_time_h": (
-                extra_time / 60.0 if extra_time is not None else None
-            ),
-            "saved_per_hour": saved_per_hour,
-            "effective_cost": effective_cost,
+            "extra_time_h": extra_time / 60.0 if extra_time is not None else None,
             "within_budget": scheme.total_price_cny <= float(budget),
-            "time_judgement": time_judgement,
         }
     )
 
@@ -226,175 +281,101 @@ if not rows:
     st.error("所有方案均缺少完整价格/时长信息，无法生成对比。")
     st.stop()
 
-df = pd.DataFrame(rows).sort_values("effective_cost").reset_index(drop=True)
-scheme_by_label = {scheme_label(scheme): scheme for scheme in schemes}
-recommended_label = df.iloc[0]["scheme_label"]
-recommended = scheme_by_label[recommended_label]
-recommended_comparison = comparison_by_id[recommended.scheme_id]
+df = pd.DataFrame(rows)
+tourist_cities = route.get("tourist_cities", [])
+primary = select_primary_schemes(schemes, tourist_cities, limit=3)
+if not primary:
+    st.error("当前没有完整价格与时长的可用主推方案。")
+    st.stop()
 
-st.subheader("决策结论")
-kpi1, kpi2, kpi3, kpi4 = st.columns(4)
-baseline_leg = baseline.legs[0]
-kpi1.metric(
-    "直飞基线最低价",
-    f"{baseline.total_price_cny:.0f} 元",
-    f"{baseline_leg.service_no} · {baseline.total_duration_min / 60:.1f} 小时",
-)
-kpi2.metric(
-    "推荐方案（按综合成本）",
-    f"{recommended.total_price_cny:.0f} 元",
-    f"{mode_label(recommended)} · 综合成本 {df.iloc[0]['effective_cost']:.0f} 元",
-)
-saving_value = recommended_comparison.get("saving_cny")
-extra_value = recommended_comparison.get("extra_time_min")
-kpi3.metric(
-    "相对直飞节省",
-    f"{saving_value:.0f} 元" if saving_value is not None else "无法计算",
-    (
-        f"额外耗时 {extra_value / 60:.1f} 小时"
-        if extra_value is not None
-        else "无基线"
-    ),
-)
-kpi4.metric(
-    "心理价位判断",
-    f"{recommended.total_price_cny:.0f} / {budget:.0f} 元",
-    "预算内" if recommended.total_price_cny <= float(budget) else "超出预算",
-)
+st.subheader("三个主要可选方案")
 st.caption(
-    f"综合成本 = 总价 + 时间价值 × 总耗时；当前时间价值为 {time_value:.0f} 元/小时。"
-    "直飞基线只是“最低价直飞”，不是所有方式中的最低价。"
+    "按不同的出行侧重点各选一个：省时、性价比、路过旅游城市；"
+    "性价比 = 在总耗时不超过最快方案 1.5 倍的候选中选总价最低。"
+    "不是用单一综合分数排序。空白地点名表示数据源未提供该字段。"
 )
+primary_columns = st.columns(len(primary))
+for column, (role, scheme) in zip(primary_columns, primary):
+    with column:
+        with st.container(border=True):
+            st.markdown(f"### {role}")
+            st.markdown(
+                f"**{mode_family(scheme)}** · 总价 ¥{scheme.total_price_cny:.0f} · "
+                f"总耗时 {scheme.total_duration_min / 60:.1f} 小时"
+            )
+            st.caption(scheme_label(scheme))
+            for reason in recommendation_reasons(
+                scheme,
+                baseline,
+                role,
+                budget=float(budget),
+                tourist_cities=tourist_cities,
+            ):
+                st.markdown(f"- {reason}")
+            st.markdown("**行程与换乘**")
+            render_itinerary(scheme)
 
-st.subheader("核心图：多花时间，能省多少钱？")
+primary_ids = {scheme.scheme_id for _, scheme in primary}
+secondary = sorted(
+    (
+        scheme
+        for scheme in schemes
+        if scheme.scheme_id not in primary_ids
+        and scheme.total_price_cny is not None
+        and scheme.total_duration_min is not None
+    ),
+    key=lambda scheme: (
+        scheme.total_price_cny,
+        scheme.total_duration_min,
+        scheme.scheme_id,
+    ),
+)[:6]
+
+st.subheader("次选方案")
+if not secondary:
+    st.info("当前没有其他可展示的次选方案。")
+else:
+    st.caption("其余候选中总价较低的 6 个，按总价从低到高排列。")
+    secondary_rows: list[dict] = []
+    for scheme in secondary:
+        comparison = compare_to_baseline(scheme, baseline)
+        reasons = recommendation_reasons(
+            scheme,
+            baseline,
+            "次选",
+            budget=float(budget),
+            tourist_cities=tourist_cities,
+        )
+        secondary_rows.append(
+            {
+                "方案": f"{mode_family(scheme)} · {scheme.scheme_id}",
+                "服务": " + ".join(leg.service_no or "未命名" for leg in scheme.legs),
+                "总价(元)": round(float(scheme.total_price_cny), 1),
+                "总耗时(h)": round(scheme.total_duration_min / 60.0, 2),
+                "较直飞节省(元)": (
+                    round(float(comparison["saving_cny"]), 1)
+                    if comparison.get("saving_cny") is not None
+                    else None
+                ),
+                "换乘点": "、".join(leg.destination for leg in scheme.legs[:-1]) or "无",
+                "预算内": "是" if scheme.total_price_cny <= float(budget) else "否",
+                "简要理由": "；".join(reasons[:2]),
+            }
+        )
+    st.dataframe(pd.DataFrame(secondary_rows), width="stretch", hide_index=True)
+
+st.subheader("总体数据图（仅作数据真实性参考）")
 chart_df = df[
-    [
-        "scheme_label",
-        "mode_label",
-        "total_price_cny",
-        "total_duration_h",
-        "saving_cny",
-        "extra_time_h",
-        "saved_per_hour",
-    ]
+    ["scheme_label", "mode_label", "total_price_cny", "total_duration_h", "saving_cny"]
 ].copy()
 chart_df["total_price_cny"] = chart_df["total_price_cny"].astype(float)
 chart_df["total_duration_h"] = chart_df["total_duration_h"].astype(float)
-chart_df["saving_cny"] = chart_df["saving_cny"].astype(float)
-chart_df["extra_time_h"] = chart_df["extra_time_h"].astype(float)
-chart_df["saved_per_hour"] = pd.to_numeric(
-    chart_df["saved_per_hour"], errors="coerce"
-)
-st.altair_chart(
-    savings_vs_extra_time_chart(chart_df, float(time_value)),
-    width="stretch",
-)
+chart_df["saving_cny"] = pd.to_numeric(chart_df["saving_cny"], errors="coerce")
+st.altair_chart(price_vs_duration_chart(chart_df), width="stretch")
 st.caption(
-    "红色虚线是时间价值线：点在线上方，表示省下的钱超过多花时间的机会成本。"
-    "横轴为相对直飞基线的额外耗时，纵轴为相对直飞节省的票价。"
+    "每个点是一个满足当前时长、价格和换乘约束的候选方案；横轴为总耗时、纵轴为总价。"
+    "此图只用于核对数据分布与结果真实性，不参与三个主推方案的排序。"
 )
-
-st.subheader("候选方案")
-display_df = df[
-    [
-        "scheme_label",
-        "mode_label",
-        "total_price_cny",
-        "total_duration_h",
-        "saving_cny",
-        "extra_time_h",
-        "saved_per_hour",
-        "effective_cost",
-        "within_budget",
-        "time_judgement",
-    ]
-].rename(
-    columns={
-        "scheme_label": "方案",
-        "mode_label": "方式",
-        "total_price_cny": "总价(元)",
-        "total_duration_h": "总耗时(h)",
-        "saving_cny": "较直飞节省(元)",
-        "extra_time_h": "额外耗时(h)",
-        "saved_per_hour": "每多花1小时省(元/h)",
-        "effective_cost": "综合成本(元)",
-        "within_budget": "预算内",
-        "time_judgement": "时间价值判断",
-    }
-)
-display_df = display_df.round(
-    {
-        "总价(元)": 1,
-        "总耗时(h)": 2,
-        "较直飞节省(元)": 1,
-        "额外耗时(h)": 2,
-        "每多花1小时省(元/h)": 1,
-        "综合成本(元)": 1,
-    }
-)
-st.dataframe(display_df, width="stretch", hide_index=True)
-st.caption(
-    f"共 {len(df)} 个可用候选方案；按“总价 + 时间价值 × 总耗时”的综合成本从低到高排序。"
-)
-
-st.subheader("方案详情")
-selected_label = st.selectbox(
-    "选择方案查看分段时刻与换乘信息",
-    options=df["scheme_label"].tolist(),
-    index=0,
-)
-selected = scheme_by_label[selected_label]
-selected_comparison = comparison_by_id[selected.scheme_id]
-
-detail_col1, detail_col2 = st.columns([1.2, 1])
-with detail_col1:
-    st.markdown(f"**{selected_label}**")
-    for index, leg in enumerate(selected.legs, start=1):
-        mode_text = "航班" if leg.mode == "flight" else "火车"
-        depart = leg.depart_time.strftime("%m-%d %H:%M") if leg.depart_time else "-"
-        arrive = leg.arrive_time.strftime("%m-%d %H:%M") if leg.arrive_time else "-"
-        st.markdown(
-            f"{index}. **{mode_text} {leg.service_no}** · {leg.origin}（{leg.origin_code}）"
-            f" → {leg.destination}（{leg.destination_code}）"
-        )
-        st.write(
-            f"{depart} → {arrive} · {leg.duration_min} 分钟 · ¥{leg.price_cny:.0f}"
-        )
-        if leg.collected_at:
-            st.caption(f"来源：{leg.source} · 采集于 {leg.collected_at:%Y-%m-%d %H:%M}")
-        if index < len(selected.legs):
-            next_leg = selected.legs[index]
-            wait = transfer_wait_minutes(leg, next_leg)
-            required = required_transfer_minutes(leg, next_leg)
-            st.info(
-                f"换乘点：{leg.destination}；实际等待 {wait} 分钟，"
-                f"当前规则的最小缓冲 {required} 分钟。"
-                "换乘时间与行李/值机要求请以实际票务规则为准。"
-            )
-
-with detail_col2:
-    st.markdown("**为什么是它？**")
-    st.write(
-        explain_scheme(
-            selected,
-            baseline,
-            selected_comparison,
-            float(time_value),
-        )
-    )
-    st.markdown("**数据与口径**")
-    st.write(
-        f"总价 ¥{selected.total_price_cny:.0f} · 总耗时 "
-        f"{selected.total_duration_min / 60:.1f} 小时 · 换乘 "
-        f"{max(0, len(selected.legs) - 1)} 次"
-    )
-    st.write(
-        f"预算：{'在心理价位内' if selected.total_price_cny <= float(budget) else '超出心理价位'}；"
-        f"时间价值阈值：{time_value:.0f} 元/小时"
-    )
-    st.caption(
-        "以上数字全部来自当前快照和已保存的路线记录；没有调用 LLM 生成价格或隐藏排序。"
-    )
 
 with st.expander("数据来源、快照与局限"):
     st.write(
@@ -432,4 +413,8 @@ with st.expander("数据来源、快照与局限"):
         f"- 已有 {len(travel_dates)} 个出发日的快照：{', '.join(travel_dates)}；"
         "其他未来日期在“在线查询任意日期”模式下按需查询，并优先复用本地缓存；"
         "结论不应外推到未查询的日期或未采集的路线。"
+    )
+    st.write(
+        "- 当前输出只展示机场/车站名称、代码和城市，不包含高德地图坐标、地址或道路距离；"
+        "高德接入留待后续迭代。"
     )

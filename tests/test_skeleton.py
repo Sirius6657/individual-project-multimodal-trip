@@ -33,6 +33,8 @@ class SkeletonTests(unittest.TestCase):
         pack = load_route_pack(DEFAULT_ROUTE_DIR)
         self.assertEqual(pack.route["route_id"], "shenyang_chengdu")
         self.assertGreater(len(pack.segments), 0)
+        self.assertTrue(any(segment.origin_name for segment in pack.segments))
+        self.assertTrue(any(segment.destination_name for segment in pack.segments))
 
     def test_scheme_totals_and_missing_price(self) -> None:
         leg = make_segment("S1", 500.0, 120)

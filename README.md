@@ -17,9 +17,9 @@
 
 这是**可运行的 MVP 看板，并带在线查询框架**：
 
-- `app.py`：Streamlit 决策看板，含条件输入、直飞基线、结论卡、核心散点图、候选方案表、方案详情与数据局限；侧栏可在「已有快照」与「在线查询任意日期」之间切换；
+- `app.py`：Streamlit 决策看板，先展示三个主要可选方案（省时首选、性价比首选、路过旅游城市），逐段说明机场/车站名称、时间、换乘地点与等待，再给出次选方案，最后展示总体数据图；侧栏可在「已有快照」与「在线查询任意日期」之间切换；
 - `core/online.py`：在线查询编排层，按「静态快照 → 本地缓存 → provider」解析日期；本地使用 FlyAI CLI，云端使用 Node/npx provider；
-- `core/` 其他模块：数据模型、加载器、候选方案生成、换乘缓冲、指标计算和图表/规则解释；
+- `core/recommend.py`：按不同出行侧重点选三个主推方案并生成可核查理由；`core/` 其他模块包含数据模型、加载器、候选生成、换乘缓冲、指标、图表与规则解释；
 - `data/routes/shenyang_chengdu/`：已接入 **5 个出发日（2027-01-01、01-02、01-04、01-08、01-10）** 的 FlyAI 查询快照：406 条直达交通记录，原始 JSON 和采集清单均已保存；
 - `data/cache/`：在线查询缓存目录（运行时生成，已为 git 忽略）；
 - `tests/`：加载、指标、换乘、候选生成，以及在线查询的静态优先/缓存/provider 测试；
@@ -48,8 +48,9 @@
 │   ├── loader.py        # 路线包与 CSV 加载
 │   ├── online.py        # 在线查询编排、缓存和 provider 接口
 │   ├── generator.py     # 直达/一次换乘候选与换乘缓冲规则
-│   ├── metrics.py       # 直飞基线与时间价值指标
-│   ├── charts.py        # 省钱—额外耗时散点图
+│   ├── metrics.py       # 直飞基线与相对节省/额外耗时
+│   ├── recommend.py     # 三个主推角色与推荐理由
+│   ├── charts.py        # 总体数据图（总价—总耗时）与历史图表
 │   └── explain.py       # 规则解释（不编造数字）
 ├── data/
 │   ├── cache/           # 在线查询缓存（git 忽略）
@@ -94,7 +95,7 @@ python -m unittest discover -s tests -v
 
 `route.json` 保存路线、起终点、候选枢纽、日期、最大段数和在线查询路段 `query_legs`；`segments.csv` 是标准化交通记录。关键字段：
 
-`segment_id, travel_date, origin, origin_code, origin_type, destination, destination_code, destination_type, mode, carrier, service_no, depart_time, arrive_time, duration_min, price_cny, source, source_url, collected_at, notes`
+`segment_id, travel_date, origin, origin_code, origin_type, origin_name, origin_term, destination, destination_code, destination_type, destination_name, destination_term, mode, carrier, service_no, depart_time, arrive_time, duration_min, price_cny, source, source_url, collected_at, notes`
 
 缺失价格保留为空，不用 0 代替；每条记录都要能追溯到来源和采集时间。
 
@@ -107,7 +108,7 @@ python -m unittest discover -s tests -v
 
 ## 完成标准（先版本）
 
-- 页面已可展示直飞基线、候选方案、额外耗时—节省金额图、方案详情与数据来源；
-- 每条推荐都能说明数字来源和局限；
+- 页面先展示三个主推方案（省时、性价比、路过旅游城市）和次选方案，再展示总体数据图；
+- 每条推荐都能说明具体理由、机场/车站名称、时间与换乘信息，并保留数据来源和局限；
 - 已扩展到 5 个未来出发日，并支持对无快照日期按需在线查询与缓存；
 - 后续目标：补充用户测试与报告/PPT 材料。

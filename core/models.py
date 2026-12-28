@@ -15,10 +15,14 @@ class Segment:
     origin: str
     origin_code: str
     origin_type: str
-    destination: str
-    destination_code: str
-    destination_type: str
-    mode: str
+    origin_name: str = ""
+    origin_term: str = ""
+    destination: str = ""
+    destination_code: str = ""
+    destination_type: str = ""
+    destination_name: str = ""
+    destination_term: str = ""
+    mode: str = ""
     carrier: str = ""
     service_no: str = ""
     travel_date: str = ""

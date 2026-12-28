@@ -43,3 +43,19 @@ def savings_vs_extra_time_chart(df: pd.DataFrame, time_value_cny_per_hour: float
         )
     )
     return (base + zero_line + value_line).interactive()
+
+
+def price_vs_duration_chart(df: pd.DataFrame) -> alt.Chart:
+    """Audit chart: every feasible scheme's total price against total time."""
+    return alt.Chart(df).mark_circle(size=75, opacity=0.75).encode(
+        x=alt.X("total_duration_h:Q", title="总耗时（小时）"),
+        y=alt.Y("total_price_cny:Q", title="总价（元）"),
+        color=alt.Color("mode_label:N", title="方式"),
+        tooltip=[
+            alt.Tooltip("scheme_label:N", title="方案"),
+            alt.Tooltip("mode_label:N", title="方式"),
+            alt.Tooltip("total_price_cny:Q", title="总价（元）"),
+            alt.Tooltip("total_duration_h:Q", title="总耗时（小时）"),
+            alt.Tooltip("saving_cny:Q", title="较直飞节省（元）"),
+        ],
+    ).interactive()
