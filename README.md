@@ -15,14 +15,17 @@
 
 ## 当前状态
 
-这是**可运行的 MVP 看板**：
+这是**可运行的 MVP 看板，并带在线查询框架**：
 
-- `app.py`：Streamlit 决策看板，含条件输入、直飞基线、结论卡、核心散点图、候选方案表、方案详情与数据局限；
-- `core/`：数据模型、加载器、候选方案生成、换乘缓冲、指标计算和图表/规则解释；
+- `app.py`：Streamlit 决策看板，含条件输入、直飞基线、结论卡、核心散点图、候选方案表、方案详情与数据局限；侧栏可在「已有快照」与「在线查询任意日期」之间切换；
+- `core/online.py`：在线查询编排层，按「静态快照 → 本地缓存 → provider」解析日期；当前 provider 为本地 FlyAI CLI；
+- `core/` 其他模块：数据模型、加载器、候选方案生成、换乘缓冲、指标计算和图表/规则解释；
 - `data/routes/shenyang_chengdu/`：已接入 **5 个出发日（2027-01-01、01-02、01-04、01-08、01-10）** 的 FlyAI 查询快照：406 条直达交通记录，原始 JSON 和采集清单均已保存；
-- `tests/`：加载、指标、换乘和候选生成测试；
-- `analysis/collect_flyai.py`：通过 `run.sh` 调用 FlyAI CLI 批量采集航班/火车快照；
-- `analysis/normalize_flyai.py`：把 FlyAI 原始 JSON 标准化为多日期 `segments.csv` 的脚本。
+- `data/cache/`：在线查询缓存目录（运行时生成，已为 git 忽略）；
+- `tests/`：加载、指标、换乘、候选生成，以及在线查询的静态优先/缓存/provider 测试；
+- `analysis/collect_flyai.py`：通过 `run.sh` 调用 FlyAI CLI 批量采集航班/火车快照，查询路段从 `route.json` 的 `query_legs` 读取；
+- `analysis/normalize_flyai.py`：把 FlyAI 原始 JSON 标准化为多日期 `segments.csv` 的脚本；
+- `docs/online-query.md`：在线查询数据流、配置、云端限制和扩展方式。
 
 下一步可补充用户测试、参考价/论坛定性和报告/PPT 材料。
 
@@ -42,11 +45,13 @@
 ├── core/
 │   ├── models.py        # Segment / Scheme / UserProfile
 │   ├── loader.py        # 路线包与 CSV 加载
+│   ├── online.py        # 在线查询编排、缓存和 provider 接口
 │   ├── generator.py     # 直达/一次换乘候选与换乘缓冲规则
 │   ├── metrics.py       # 直飞基线与时间价值指标
 │   ├── charts.py        # 省钱—额外耗时散点图
 │   └── explain.py       # 规则解释（不编造数字）
 ├── data/
+│   ├── cache/           # 在线查询缓存（git 忽略）
 │   └── routes/
 │       └── shenyang_chengdu/
 │           ├── route.json
@@ -54,6 +59,8 @@
 │           ├── price_reference.csv   # 公开参考价/趋势
 │           ├── forum_notes.csv       # 定性记录
 │           └── raw/                  # 原始快照
+├── docs/
+│   └── online-query.md  # 在线查询框架说明
 ├── analysis/
 ├── tests/
 ├── README.md
@@ -77,11 +84,11 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-当前没有 API Key 也能启动页面；数据接入后通过环境变量/Streamlit Secrets 读取密钥，不把 Key 写入仓库。
+当前没有 API Key 也能启动页面并使用已有快照；「在线查询任意日期」需要本机安装 FlyAI CLI、Git Bash 和旅行规划器的 `run.sh`，身份信息通过环境变量或 Streamlit Secrets 读取，不把 Key 写入仓库。云端无法直接调用本机 `run.sh`，需要时切换为 HTTP provider，详见 `docs/online-query.md`。
 
 ## 路线包约定
 
-`route.json` 保存路线、起终点、候选枢纽、日期和最大段数；`segments.csv` 是标准化交通记录。关键字段：
+`route.json` 保存路线、起终点、候选枢纽、日期、最大段数和在线查询路段 `query_legs`；`segments.csv` 是标准化交通记录。关键字段：
 
 `segment_id, travel_date, origin, origin_code, origin_type, destination, destination_code, destination_type, mode, carrier, service_no, depart_time, arrive_time, duration_min, price_cny, source, source_url, collected_at, notes`
 
@@ -98,4 +105,5 @@ python -m unittest discover -s tests -v
 
 - 页面已可展示直飞基线、候选方案、额外耗时—节省金额图、方案详情与数据来源；
 - 每条推荐都能说明数字来源和局限；
-- 已扩展到 5 个未来出发日；后续目标：补充用户测试与报告/PPT 材料。
+- 已扩展到 5 个未来出发日，并支持对无快照日期按需在线查询与缓存；
+- 后续目标：补充用户测试与报告/PPT 材料。

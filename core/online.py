@@ -1,0 +1,509 @@
+"""Online route query orchestration.
+
+The online flow is:
+    Streamlit input -> QueryService.get_segments(date)
+        -> versioned route pack (existing snapshot)
+        -> local cache
+        -> provider (FlyAI CLI) -> raw JSON + normalized CSV + manifest
+
+Generation, metrics, charts and explanations stay deterministic and separate
+from this data-access layer.  A provider can later be replaced by an HTTP
+client without changing the web page or the analysis code.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+import shlex
+import subprocess
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Protocol
+
+from .loader import DEFAULT_ROUTE_DIR, load_route_pack, load_segments
+from .models import Segment
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CACHE_DIR = ROOT / "data" / "cache"
+_DEFAULT_RUN_SH = "/c/Users/genshin impact/.dsh/preset-assets/travel-planner/run.sh"
+_DEFAULT_BASH_EXE = r"C:\Program Files\Git\bin\bash.exe"
+FIELDS = [
+    "segment_id",
+    "travel_date",
+    "origin",
+    "origin_code",
+    "origin_type",
+    "destination",
+    "destination_code",
+    "destination_type",
+    "mode",
+    "carrier",
+    "service_no",
+    "depart_time",
+    "arrive_time",
+    "duration_min",
+    "price_cny",
+    "source",
+    "source_url",
+    "collected_at",
+    "notes",
+]
+
+
+class QueryError(RuntimeError):
+    """An online query failed or could not be completed."""
+
+
+class QueryUnavailable(QueryError):
+    """No snapshot is cached and the online provider is unavailable."""
+
+
+def _parse_datetime(value: Any) -> datetime | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _parse_float(value: Any) -> float | None:
+    if value is None or not str(value).strip():
+        return None
+    try:
+        return float(str(value).strip())
+    except ValueError:
+        return None
+
+
+def _parse_int(value: Any) -> int | None:
+    if value is None or not str(value).strip():
+        return None
+    try:
+        return int(float(str(value).strip()))
+    except ValueError:
+        return None
+
+
+def _clean_label(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", value or "").strip("_")
+    return cleaned or "leg"
+
+
+def parse_flyai_payload(
+    payload: dict[str, Any],
+    kind: str,
+    travel_date: str,
+    *,
+    label: str = "",
+    source: str = "飞猪 FlyAI CLI",
+    collected_at: datetime | None = None,
+) -> list[Segment]:
+    """Convert a FlyAI search response into directly usable Segment rows.
+
+    Only direct single-segment journeys are kept.  Missing prices are kept as
+    ``None`` and never replaced with a synthetic number.
+    """
+    if kind not in {"flight", "train"}:
+        raise ValueError(f"unsupported transport kind: {kind}")
+    mode = kind
+    collected_at = collected_at or datetime.now().astimezone()
+    items = (payload.get("data") or {}).get("itemList") or []
+    segments: list[Segment] = []
+    for item in items:
+        journeys = item.get("journeys") or []
+        if not journeys:
+            continue
+        journey = journeys[0]
+        legs = journey.get("segments") or []
+        if journey.get("journeyType") != "直达" or len(legs) != 1:
+            continue
+        leg = legs[0]
+        segment_date = str(leg.get("depDateTime", ""))[:10] or travel_date
+        if travel_date and segment_date != travel_date:
+            continue
+        price = _parse_float(item.get("ticketPrice", item.get("price")))
+        prefix = _clean_label(label)
+        segment_id = (
+            f"{'F' if mode == 'flight' else 'T'}-"
+            f"{segment_date.replace('-', '') or 'undated'}-{prefix}-{len(segments) + 1:03d}"
+        )
+        segments.append(
+            Segment(
+                segment_id=segment_id,
+                origin=str(leg.get("depCityName", "")),
+                origin_code=str(leg.get("depStationCode", "")),
+                origin_type="airport" if mode == "flight" else "station",
+                destination=str(leg.get("arrCityName", "")),
+                destination_code=str(leg.get("arrStationCode", "")),
+                destination_type="airport" if mode == "flight" else "station",
+                mode=mode,
+                carrier=str(leg.get("marketingTransportName", "")),
+                service_no=str(leg.get("marketingTransportNo", "")),
+                travel_date=segment_date,
+                depart_time=_parse_datetime(leg.get("depDateTime")),
+                arrive_time=_parse_datetime(leg.get("arrDateTime")),
+                duration_min=_parse_int(leg.get("duration")),
+                price_cny=price,
+                source=source,
+                source_url=str(item.get("jumpUrl", "")),
+                collected_at=collected_at,
+                notes=(
+                    f"seat={leg.get('seatClassName', '')}; "
+                    f"query={prefix}"
+                ),
+            )
+        )
+    return segments
+
+
+@dataclass(frozen=True)
+class ProviderResponse:
+    """Raw response plus normalized segments from one provider call."""
+
+    segments: tuple[Segment, ...]
+    raw: dict[str, Any]
+    source: str
+    collected_at: datetime = field(default_factory=lambda: datetime.now().astimezone())
+
+
+class TravelProvider(Protocol):
+    """Data-access boundary used by :class:`QueryService`."""
+
+    name: str
+
+    def available(self) -> bool:
+        """Return whether this provider can be called in this environment."""
+
+    def fetch(
+        self,
+        kind: str,
+        origin: str,
+        destination: str,
+        travel_date: str,
+        *,
+        label: str = "",
+    ) -> ProviderResponse:
+        """Fetch one OD (flight or train) for one future date."""
+
+
+class FlyAICliProvider:
+    """Call the locally installed FlyAI CLI through travel-planner's run.sh."""
+
+    name = "flyai-cli"
+    source = "飞猪 FlyAI CLI"
+
+    def __init__(
+        self,
+        *,
+        run_sh: str | None = None,
+        bash_exe: str | Path | None = None,
+        timeout_sec: int = 180,
+    ) -> None:
+        self.run_sh = (
+            run_sh
+            or os.environ.get("TRAVEL_PLANNER_RUN_SH")
+            or _DEFAULT_RUN_SH
+        )
+        self.bash_exe = Path(
+            bash_exe
+            or os.environ.get("FLYAI_BASH_EXE")
+            or _DEFAULT_BASH_EXE
+        )
+        self.timeout_sec = timeout_sec
+
+    def _run_sh_path(self) -> Path:
+        if self.run_sh.startswith("/c/"):
+            return Path("C:/" + self.run_sh[3:])
+        return Path(self.run_sh)
+
+    def available(self) -> bool:
+        return self.bash_exe.exists() and self._run_sh_path().exists()
+
+    def fetch(
+        self,
+        kind: str,
+        origin: str,
+        destination: str,
+        travel_date: str,
+        *,
+        label: str = "",
+    ) -> ProviderResponse:
+        if kind not in {"flight", "train"}:
+            raise QueryError(f"unsupported transport kind: {kind}")
+        subcommand = "search-flight" if kind == "flight" else "search-train"
+        parts = [
+            "bash",
+            shlex.quote(self.run_sh),
+            "flyai",
+            subcommand,
+            "--origin",
+            shlex.quote(origin),
+            "--destination",
+            shlex.quote(destination),
+            "--dep-date",
+            shlex.quote(travel_date),
+        ]
+        if kind == "flight":
+            parts.extend(["--journey-type", "1"])
+        command = " ".join(parts)
+        try:
+            result = subprocess.run(
+                [str(self.bash_exe), "-lc", command],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.timeout_sec,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise QueryError(f"FlyAI CLI call failed: {exc}") from exc
+
+        output = result.stdout or ""
+        start = output.find("{")
+        end = output.rfind("}")
+        if result.returncode != 0 or start < 0 or end < start:
+            raise QueryError(
+                f"FlyAI {kind} {origin}->{destination} {travel_date} failed "
+                f"(exit {result.returncode}): {output[-500:]!r} "
+                f"stderr={result.stderr[-500:]!r}"
+            )
+        try:
+            payload = json.loads(output[start : end + 1])
+        except json.JSONDecodeError as exc:
+            raise QueryError(f"FlyAI returned invalid JSON: {exc}") from exc
+        now = datetime.now().astimezone()
+        segments = parse_flyai_payload(
+            payload,
+            kind,
+            travel_date,
+            label=label,
+            source=self.source,
+            collected_at=now,
+        )
+        return ProviderResponse(
+            segments=tuple(segments),
+            raw=payload,
+            source=self.source,
+            collected_at=now,
+        )
+
+
+@dataclass(frozen=True)
+class QueryOutcome:
+    """Segments for one date plus where they came from."""
+
+    segments: list[Segment]
+    source_kind: str
+    source_label: str
+    route_id: str
+    travel_date: str
+    manifest: dict[str, Any] | None = None
+
+
+class QueryService:
+    """Resolve one travel date against static snapshots, cache, then provider."""
+
+    def __init__(
+        self,
+        route_dir: Path | str = DEFAULT_ROUTE_DIR,
+        cache_root: Path | str = DEFAULT_CACHE_DIR,
+        provider: TravelProvider | None = None,
+    ) -> None:
+        self.route_dir = Path(route_dir)
+        self.cache_root = Path(cache_root)
+        self.provider = provider
+        self._pack = load_route_pack(self.route_dir)
+        self.route = self._pack.route
+        self._static_segments = self._pack.segments
+        self._static_dates = (
+            list(self.route.get("travel_dates") or [])
+            or sorted({s.travel_date for s in self._static_segments if s.travel_date})
+        )
+
+    @property
+    def route_id(self) -> str:
+        return str(self.route.get("route_id", "route"))
+
+    @property
+    def static_dates(self) -> list[str]:
+        return list(self._static_dates)
+
+    def cache_dir_for(self, travel_date: str) -> Path:
+        return self.cache_root / self.route_id / travel_date
+
+    @staticmethod
+    def _normalize_date(travel_date: str) -> str:
+        text = str(travel_date).strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+            raise ValueError(f"travel_date must be YYYY-MM-DD: {travel_date!r}")
+        return text
+
+    @staticmethod
+    def _segments_for_date(segments: list[Segment], travel_date: str) -> list[Segment]:
+        return [segment for segment in segments if segment.travel_date == travel_date]
+
+    def _cache_manifest(self, cache_dir: Path) -> dict[str, Any] | None:
+        path = cache_dir / "collection_manifest.json"
+        if not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+
+    def get_segments(self, travel_date: str | datetime, *, refresh: bool = False) -> QueryOutcome:
+        """Return segments for a date, using snapshot, cache, or online provider."""
+        date_text = self._normalize_date(
+            travel_date.isoformat() if isinstance(travel_date, datetime) else travel_date
+        )
+        if not refresh and date_text in self._static_dates:
+            return QueryOutcome(
+                segments=self._segments_for_date(self._static_segments, date_text),
+                source_kind="static",
+                source_label="已有快照",
+                route_id=self.route_id,
+                travel_date=date_text,
+            )
+
+        cache_dir = self.cache_dir_for(date_text)
+        cache_csv = cache_dir / "segments.csv"
+        if not refresh and cache_csv.exists():
+            cached = self._segments_for_date(load_segments(cache_csv), date_text)
+            return QueryOutcome(
+                segments=cached,
+                source_kind="cache",
+                source_label="本地查询缓存",
+                route_id=self.route_id,
+                travel_date=date_text,
+                manifest=self._cache_manifest(cache_dir),
+            )
+
+        return self._fetch_online(date_text)
+
+    def _fetch_online(self, travel_date: str) -> QueryOutcome:
+        if self.provider is None:
+            raise QueryUnavailable("该日期没有快照或缓存，且未配置在线查询 provider。")
+        if not self.provider.available():
+            raise QueryUnavailable(
+                "该日期没有快照或缓存，且在线查询 CLI 不可用；"
+                "请检查 FlyAI CLI / TRAVEL_PLANNER_RUN_SH / FLYAI_BASH_EXE。"
+            )
+        legs = [
+            leg
+            for leg in (self.route.get("query_legs") or [])
+            if isinstance(leg, dict)
+            and leg.get("kind") in {"flight", "train"}
+            and leg.get("origin")
+            and leg.get("destination")
+        ]
+        if not legs:
+            raise QueryError("route.json 缺少 query_legs 配置，无法在线查询。")
+
+        cache_dir = self.cache_dir_for(travel_date)
+        raw_dir = cache_dir / "raw"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        all_segments: list[Segment] = []
+        queries: list[dict[str, Any]] = []
+        try:
+            for index, leg in enumerate(legs, start=1):
+                kind = str(leg["kind"])
+                label = str(leg.get("label") or f"{kind}_{index}")
+                response = self.provider.fetch(
+                    kind,
+                    str(leg["origin"]),
+                    str(leg["destination"]),
+                    travel_date,
+                    label=label,
+                )
+                items = (response.raw.get("data") or {}).get("itemList") or []
+                raw_path = raw_dir / f"{self.provider.name}_{kind}_{label}_{travel_date}.json"
+                raw_path.write_text(
+                    json.dumps(response.raw, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                all_segments.extend(response.segments)
+                queries.append(
+                    {
+                        "raw_file": raw_path.name,
+                        "kind": kind,
+                        "label": label,
+                        "origin": leg["origin"],
+                        "destination": leg["destination"],
+                        "raw_status": response.raw.get("status"),
+                        "raw_message": response.raw.get("message"),
+                        "items": len(items),
+                        "kept_direct": len(response.segments),
+                        "collected_at": response.collected_at.isoformat(timespec="seconds"),
+                    }
+                )
+        except QueryError:
+            raise
+        except Exception as exc:
+            raise QueryError(f"在线查询失败：{exc}") from exc
+
+        self._write_segments(cache_dir / "segments.csv", all_segments)
+        manifest = {
+            "route_id": self.route_id,
+            "travel_date": travel_date,
+            "source": "在线查询",
+            "provider": self.provider.name,
+            "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "direct_rows": len(all_segments),
+            "queries": queries,
+            "notes": [
+                "在线查询只保留 journeys[0].journeyType == 直达 的单段行程。",
+                "价格均为查询时点参考价，不是库存或出票承诺。",
+                "原始响应保存在 data/cache/<route_id>/<date>/raw/。",
+            ],
+        }
+        (cache_dir / "collection_manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        return QueryOutcome(
+            segments=all_segments,
+            source_kind="online",
+            source_label="在线查询（已缓存）",
+            route_id=self.route_id,
+            travel_date=travel_date,
+            manifest=manifest,
+        )
+
+    @staticmethod
+    def _write_segments(path: Path, segments: list[Segment]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
+            writer.writeheader()
+            for segment in segments:
+                writer.writerow(
+                    {
+                        "segment_id": segment.segment_id,
+                        "travel_date": segment.travel_date,
+                        "origin": segment.origin,
+                        "origin_code": segment.origin_code,
+                        "origin_type": segment.origin_type,
+                        "destination": segment.destination,
+                        "destination_code": segment.destination_code,
+                        "destination_type": segment.destination_type,
+                        "mode": segment.mode,
+                        "carrier": segment.carrier,
+                        "service_no": segment.service_no,
+                        "depart_time": segment.depart_time.isoformat(sep=" ", timespec="seconds") if segment.depart_time else "",
+                        "arrive_time": segment.arrive_time.isoformat(sep=" ", timespec="seconds") if segment.arrive_time else "",
+                        "duration_min": "" if segment.duration_min is None else str(segment.duration_min),
+                        "price_cny": "" if segment.price_cny is None else f"{segment.price_cny:.2f}",
+                        "source": segment.source,
+                        "source_url": segment.source_url,
+                        "collected_at": segment.collected_at.isoformat(timespec="seconds") if segment.collected_at else "",
+                        "notes": segment.notes,
+                    }
+                )

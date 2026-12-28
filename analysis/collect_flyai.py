@@ -14,26 +14,12 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "routes" / "shenyang_chengdu" / "raw"
+ROUTE_DIR = ROOT / "data" / "routes" / "shenyang_chengdu"
+RAW_DIR = ROUTE_DIR / "raw"
+ROUTE_CONFIG = ROUTE_DIR / "route.json"
 RUN_SH = "/c/Users/genshin impact/.dsh/preset-assets/travel-planner/run.sh"
 BASH_EXE = Path(r"C:\Program Files\Git\bin\bash.exe")
 
-FLIGHT_ROUTES = [
-    ("SHE_BJS", "沈阳", "北京"),
-    ("SHE_CTU", "沈阳", "成都"),
-    ("BJS_CTU", "北京", "成都"),
-    ("SHE_WUH", "沈阳", "武汉"),
-    ("WUH_CTU", "武汉", "成都"),
-    ("SHE_XIY", "沈阳", "西安"),
-    ("XIY_CTU", "西安", "成都"),
-]
-TRAIN_ROUTES = [
-    ("SY_BJ", "沈阳", "北京"),
-    ("SY_CD", "沈阳", "成都"),
-    ("SY_WH", "沈阳", "武汉"),
-    ("SY_XA", "沈阳", "西安"),
-    ("XIY_CD", "西安", "成都"),
-]
 DEFAULT_DATES = [
     "2027-01-01",
     "2027-01-02",
@@ -41,6 +27,20 @@ DEFAULT_DATES = [
     "2027-01-08",
     "2027-01-10",
 ]
+
+
+def load_query_legs() -> list[dict[str, str]]:
+    """Read query legs from route.json so collection and online query agree."""
+    route = json.loads(ROUTE_CONFIG.read_text(encoding="utf-8"))
+    return [
+        leg
+        for leg in route.get("query_legs", [])
+        if isinstance(leg, dict)
+        and leg.get("kind") in {"flight", "train"}
+        and leg.get("label")
+        and leg.get("origin")
+        and leg.get("destination")
+    ]
 
 
 def _query(kind: str, origin: str, destination: str, travel_date: str) -> dict:
@@ -86,25 +86,29 @@ def main() -> int:
     args = parser.parse_args()
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
+    legs = load_query_legs()
     written = skipped = 0
     for travel_date in args.dates:
-        for kind, routes in (("flight", FLIGHT_ROUTES), ("train", TRAIN_ROUTES)):
-            for label, origin, destination in routes:
-                path = RAW_DIR / f"flyai_{kind}_{label}_{travel_date}.json"
-                if path.exists() and not args.force:
-                    skipped += 1
-                    continue
-                payload = _query(kind, origin, destination, travel_date)
-                items = (payload.get("data") or {}).get("itemList") or []
-                path.write_text(
-                    json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8",
-                )
-                written += 1
-                print(
-                    f"{travel_date} {kind:5s} {label}: "
-                    f"status={payload.get('status')} items={len(items)}"
-                )
+        for leg in legs:
+            kind = leg["kind"]
+            label = leg["label"]
+            origin = leg["origin"]
+            destination = leg["destination"]
+            path = RAW_DIR / f"flyai_{kind}_{label}_{travel_date}.json"
+            if path.exists() and not args.force:
+                skipped += 1
+                continue
+            payload = _query(kind, origin, destination, travel_date)
+            items = (payload.get("data") or {}).get("itemList") or []
+            path.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            written += 1
+            print(
+                f"{travel_date} {kind:5s} {label}: "
+                f"status={payload.get('status')} items={len(items)}"
+            )
     print(f"done: written={written}, skipped={skipped}, raw_dir={RAW_DIR}")
     return 0
 

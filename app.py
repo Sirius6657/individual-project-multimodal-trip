@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 import pandas as pd
 import streamlit as st
 
@@ -10,9 +12,10 @@ from core.generator import (
     required_transfer_minutes,
     transfer_wait_minutes,
 )
-from core.loader import DEFAULT_ROUTE_DIR, load_route_pack
+from core.loader import DEFAULT_ROUTE_DIR
 from core.metrics import compare_to_baseline
 from core.models import Scheme
+from core.online import FlyAICliProvider, QueryError, QueryService, QueryUnavailable
 
 st.set_page_config(
     page_title="多模式城际出行决策看板",
@@ -22,27 +25,51 @@ st.set_page_config(
 
 st.title("多模式城际出行方案的比较与推荐")
 st.caption(
-    "以沈阳—成都为案例 · 框架与数据按路线包组织 · 当前页面使用查询快照，不是实时订票系统"
+    "以沈阳—成都为案例 · 框架与数据按路线包组织 · 支持查询快照与按需在线查询，不是实时订票系统"
 )
 
 try:
-    pack = load_route_pack(DEFAULT_ROUTE_DIR)
+    service = QueryService(
+        DEFAULT_ROUTE_DIR,
+        provider=FlyAICliProvider(),
+    )
 except Exception as exc:  # pragma: no cover - visible only in Streamlit
     st.error(f"路线包加载失败：{exc}")
     st.stop()
 
-route = pack.route
-segments = pack.segments
-travel_dates = route.get("travel_dates") or sorted(
-    {segment.travel_date for segment in segments if segment.travel_date}
-)
+route = service.route
+travel_dates = service.static_dates
 
 with st.sidebar:
     st.header("我的条件")
     if not travel_dates:
         st.error("当前路线包没有可用出发日期")
         st.stop()
-    travel_date = st.selectbox("出发日期", travel_dates)
+    date_mode = st.radio(
+        "日期来源",
+        ["已有快照", "在线查询任意日期"],
+        index=0,
+    )
+    if date_mode == "已有快照":
+        travel_date = st.selectbox("出发日期", travel_dates)
+        active_date = travel_date
+    else:
+        today = date.today()
+        default_date = date.fromisoformat(travel_dates[0])
+        if default_date < today:
+            default_date = today
+        picked_date = st.date_input(
+            "出发日期",
+            value=default_date,
+            min_value=today,
+            key="online_date_picker",
+        )
+        if st.button("查询并生成方案", type="primary", use_container_width=True):
+            st.session_state["query_date"] = picked_date.isoformat()
+        active_date = str(st.session_state.get("query_date", default_date.isoformat()))
+        if active_date not in travel_dates:
+            st.caption("先读本地缓存；没有缓存时调用 FlyAI 在线查询并生成方案。")
+    st.caption("已有快照：" + "、".join(travel_dates))
     budget = st.number_input(
         "心理价位 / 预算（元）",
         min_value=0.0,
@@ -70,9 +97,28 @@ with st.sidebar:
     st.caption(
         "数据版本：" + str(route.get("data_version", "-"))
     )
-    st.caption("比例/金额均来自已保存的快照；价格以实际购票时为准。")
+    st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
 
+try:
+    outcome = service.get_segments(active_date)
+except QueryUnavailable as exc:
+    st.error(f"无法获取 {active_date} 的数据：{exc}")
+    st.caption(
+        "在线查询需要本机安装 FlyAI CLI 并配置 travel-planner 的 run.sh；"
+        "云端部署时需改用服务器端 HTTP provider。"
+    )
+    st.stop()
+except (QueryError, ValueError) as exc:
+    st.error(f"在线查询失败：{exc}")
+    st.stop()
+
+travel_date = active_date
+segments = outcome.segments
+st.caption(f"当前数据来源：{outcome.source_label} · 出发日期：{travel_date}")
 day_segments = [s for s in segments if s.travel_date == travel_date]
+if not day_segments:
+    st.warning("该日期查询结果为空，无法生成方案。")
+    st.stop()
 all_schemes = build_schemes(route, day_segments)
 schemes = [s for s in all_schemes if len(s.legs) - 1 <= max_transfers]
 
@@ -343,7 +389,9 @@ with st.expander("数据来源、快照与局限"):
             f"{collected_times[-1]:%Y-%m-%d %H:%M}。"
         )
     st.write(
-        "- 快照来源：飞猪 FlyAI CLI；原始响应保存在路线包的 `raw/` 目录。"
+        f"- 当前来源：{outcome.source_label}（{outcome.source_kind}）；"
+        "在线查询的原始响应和标准化结果保存在 `data/cache/`，"
+        "已有快照的原始响应保存在路线包的 `raw/` 目录。"
     )
     st.write(
         "- 这里比较的是查询时点的参考价格，不保证库存、退改签或出票；"
@@ -354,6 +402,7 @@ with st.expander("数据来源、快照与局限"):
         "用于排除明显赶不上下一段的组合，不是航司/铁路的联程保障。"
     )
     st.write(
-        f"- 当前接入 {len(travel_dates)} 个出发日的快照：{', '.join(travel_dates)}；"
-        "结论不应外推到其他日期或未采集的路线。"
+        f"- 已有 {len(travel_dates)} 个出发日的快照：{', '.join(travel_dates)}；"
+        "其他未来日期在“在线查询任意日期”模式下按需查询，并优先复用本地缓存；"
+        "结论不应外推到未查询的日期或未采集的路线。"
     )
