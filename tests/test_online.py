@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -15,7 +17,9 @@ from core.loader import DEFAULT_ROUTE_DIR
 from core.models import Segment
 from core.online import (
     FlyAICliProvider,
+    FlyAINodeProvider,
     ProviderResponse,
+    QueryError,
     QueryService,
     QueryUnavailable,
     parse_flyai_payload,
@@ -178,6 +182,58 @@ class OnlineTests(unittest.TestCase):
     def test_cli_provider_availability_checks_paths(self) -> None:
         provider = FlyAICliProvider(run_sh="Z:/missing/run.sh", bash_exe="Z:/missing/bash.exe")
         self.assertFalse(provider.available())
+
+    def test_node_provider_requires_key_and_executable(self) -> None:
+        without_key = FlyAINodeProvider(
+            api_key="",
+            npx_exe=sys.executable,
+            flyai_exe="",
+        )
+        self.assertFalse(without_key.available())
+        with_key = FlyAINodeProvider(
+            api_key="test-key",
+            npx_exe=sys.executable,
+            flyai_exe="",
+        )
+        self.assertTrue(with_key.available())
+
+    def test_node_provider_uses_environment_key_and_parses_response(self) -> None:
+        completed = subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout=json.dumps(sample_payload(), ensure_ascii=False),
+            stderr="",
+        )
+        provider = FlyAINodeProvider(
+            api_key="test-secret-key",
+            npx_exe=sys.executable,
+            flyai_exe="",
+        )
+        with patch("core.online.subprocess.run", return_value=completed) as run:
+            response = provider.fetch(
+                "flight",
+                "沈阳",
+                "成都",
+                "2027-02-10",
+                label="SHE_CTU",
+            )
+        command = run.call_args.args[0]
+        self.assertIn("--yes", command)
+        self.assertIn(FlyAINodeProvider.default_package, command)
+        self.assertIn("search-flight", command)
+        self.assertEqual(run.call_args.kwargs["env"]["FLYAI_API_KEY"], "test-secret-key")
+        self.assertNotIn("test-secret-key", " ".join(command))
+        self.assertEqual(len(response.segments), 2)
+        self.assertEqual(response.segments[0].price_cny, 600.0)
+
+    def test_node_provider_reports_missing_key(self) -> None:
+        provider = FlyAINodeProvider(
+            api_key="",
+            npx_exe=sys.executable,
+            flyai_exe="",
+        )
+        with self.assertRaises(QueryError):
+            provider.fetch("flight", "沈阳", "成都", "2027-02-10")
 
 
 if __name__ == "__main__":

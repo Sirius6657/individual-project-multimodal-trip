@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -296,6 +297,159 @@ class FlyAICliProvider:
         )
 
 
+class FlyAINodeProvider:
+    """Call the FlyAI CLI through Node/npx for cloud deployment.
+
+    Streamlit Cloud does not provide the Windows Git Bash + run.sh setup used
+    by :class:`FlyAICliProvider`.  This provider runs the same FlyAI CLI from a
+    Node runtime, injects the API key into the child process environment only,
+    and reuses the shared FlyAI response parser and cache layer.
+    """
+
+    name = "flyai-node"
+    source = "飞猪 FlyAI CLI（云端 Node）"
+    default_package = "@fly-ai/flyai-cli@1.0.16"
+
+    def __init__(
+        self,
+        *,
+        api_key: str | None = None,
+        npx_exe: str | Path | None = None,
+        flyai_exe: str | Path | None = None,
+        package_spec: str | None = None,
+        timeout_sec: int = 180,
+    ) -> None:
+        self.api_key = (
+            api_key
+            or os.environ.get("FLYAI_API_KEY")
+            or ""
+        ).strip()
+        self.npx_exe = self._resolve_executable(
+            npx_exe
+            if npx_exe is not None
+            else os.environ.get("FLYAI_NPX_EXE"),
+            "npx",
+        )
+        self.flyai_exe = self._resolve_executable(
+            flyai_exe
+            if flyai_exe is not None
+            else os.environ.get("FLYAI_CLI_EXE"),
+            "flyai",
+        )
+        self.package_spec = (
+            package_spec
+            or os.environ.get("FLYAI_NODE_PACKAGE")
+            or self.default_package
+        )
+        self.timeout_sec = timeout_sec
+
+    @staticmethod
+    def _resolve_executable(value: str | Path | None, fallback: str) -> str:
+        candidate = str(value) if value is not None else fallback
+        if not candidate:
+            return ""
+        found = shutil.which(candidate)
+        return str(found or candidate)
+
+    @staticmethod
+    def _executable_exists(value: str) -> bool:
+        return bool(value) and (Path(value).exists() or shutil.which(value) is not None)
+
+    def available(self) -> bool:
+        return bool(
+            self.api_key
+            and (
+                self._executable_exists(self.flyai_exe)
+                or self._executable_exists(self.npx_exe)
+            )
+        )
+
+    def _command_prefix(self) -> list[str]:
+        if self._executable_exists(self.flyai_exe):
+            return [self.flyai_exe]
+        if self._executable_exists(self.npx_exe):
+            return [self.npx_exe, "--yes", self.package_spec]
+        raise QueryError("云端 FlyAI Node provider 不可用：找不到 flyai 或 npx。")
+
+    @staticmethod
+    def _shell_safe_command(executable: str, args: list[str]) -> list[str]:
+        # .cmd/.bat CLI shims on Windows need cmd.exe when called from Python.
+        if os.name == "nt" and Path(executable).suffix.lower() in {".cmd", ".bat"}:
+            return ["cmd.exe", "/c", executable, *args]
+        return [executable, *args]
+
+    def fetch(
+        self,
+        kind: str,
+        origin: str,
+        destination: str,
+        travel_date: str,
+        *,
+        label: str = "",
+    ) -> ProviderResponse:
+        if kind not in {"flight", "train"}:
+            raise QueryError(f"unsupported transport kind: {kind}")
+        if not self.api_key:
+            raise QueryError("FLYAI_API_KEY 未配置，无法调用云端 FlyAI CLI。")
+        subcommand = "search-flight" if kind == "flight" else "search-train"
+        args = [
+            subcommand,
+            "--origin",
+            origin,
+            "--destination",
+            destination,
+            "--dep-date",
+            travel_date,
+        ]
+        if kind == "flight":
+            args.extend(["--journey-type", "1"])
+        prefix = self._command_prefix()
+        command = self._shell_safe_command(prefix[0], prefix[1:] + args)
+        env = os.environ.copy()
+        env["FLYAI_API_KEY"] = self.api_key
+        try:
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.timeout_sec,
+                env=env,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise QueryError(f"FlyAI Node CLI call failed: {exc}") from exc
+
+        output = result.stdout or ""
+        start = output.find("{")
+        end = output.rfind("}")
+        if result.returncode != 0 or start < 0 or end < start:
+            raise QueryError(
+                f"FlyAI {kind} {origin}->{destination} {travel_date} failed "
+                f"(exit {result.returncode}): {output[-500:]!r} "
+                f"stderr={result.stderr[-500:]!r}"
+            )
+        try:
+            payload = json.loads(output[start : end + 1])
+        except json.JSONDecodeError as exc:
+            raise QueryError(f"FlyAI returned invalid JSON: {exc}") from exc
+        now = datetime.now().astimezone()
+        segments = parse_flyai_payload(
+            payload,
+            kind,
+            travel_date,
+            label=label,
+            source=self.source,
+            collected_at=now,
+        )
+        return ProviderResponse(
+            segments=tuple(segments),
+            raw=payload,
+            source=self.source,
+            collected_at=now,
+        )
+
+
 @dataclass(frozen=True)
 class QueryOutcome:
     """Segments for one date plus where they came from."""
@@ -393,8 +547,8 @@ class QueryService:
             raise QueryUnavailable("该日期没有快照或缓存，且未配置在线查询 provider。")
         if not self.provider.available():
             raise QueryUnavailable(
-                "该日期没有快照或缓存，且在线查询 CLI 不可用；"
-                "请检查 FlyAI CLI / TRAVEL_PLANNER_RUN_SH / FLYAI_BASH_EXE。"
+                f"该日期没有快照或缓存，且在线查询 provider（{getattr(self.provider, 'name', 'unknown')}）"
+                "不可用；请检查 FlyAI CLI/Node/npx 环境，以及 FLYAI_API_KEY 是否配置。"
             )
         legs = [
             leg

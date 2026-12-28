@@ -17,7 +17,7 @@ Streamlit 日期输入
   -> QueryService.get_segments(date)
      -> 已有静态快照（data/routes/<route>/segments.csv）
      -> 本地查询缓存（data/cache/<route_id>/<date>/）
-     -> provider（当前为 FlyAI CLI）
+     -> provider（本地 FlyAI CLI；云端为 Node/npx + FlyAI CLI）
         -> raw JSON + segments.csv + collection_manifest.json
   -> generator（直飞 / 一次换乘）
   -> metrics + charts
@@ -27,6 +27,7 @@ Streamlit 日期输入
 
 - `TravelProvider`：数据源接口，方法 `available()` 与 `fetch(kind, origin, destination, travel_date, label=...)`；
 - `FlyAICliProvider`：本地 FlyAI CLI 适配器，通过旅行规划器的 `run.sh` 注入环境变量后调用；
+- `FlyAINodeProvider`：云端 Node 适配器，通过 `flyai` 或 `npx --yes @fly-ai/flyai-cli@1.0.16` 调用同一 CLI，API Key 只注入子进程环境变量；
 - `QueryService`：静态快照 → 缓存 → 在线查询的解析顺序；
 - `parse_flyai_payload()`：把 FlyAI JSON 标准化为 `Segment`，只保留 `journeyType == 直达` 的单段行程；
 - `ProviderResponse` / `QueryOutcome`：返回值对象。
@@ -57,17 +58,37 @@ $env:FLYAI_BASH_EXE = "C:\Program Files\Git\bin\bash.exe"
 - 当前 provider 会按路线包中的 `query_legs` 逐个查询，12 个 OD 全部成功后才会写入缓存；
 - 同一个日期第二次打开会优先读缓存，不会重复调用数据源。
 
-## 云端限制
+## 云端在线查询（方案 A）
 
-Streamlit Cloud 运行在云端，不能直接调用本机的 Git Bash / `run.sh`。当前实现默认在云端没有快照/缓存时显示“在线查询不可用”。
+Streamlit Cloud 运行在 Linux 容器中，不能调用本机 Windows 的 Git Bash / `run.sh`。仓库根目录的 `packages.txt` 用于让 Streamlit Cloud 安装系统级 `nodejs` 和 `npm`：
 
-如果课程演示需要云端在线查询，下一步应实现一个 HTTP provider：
+```text
+nodejs
+npm
+```
 
-- 在服务端保存 API Key（Streamlit Secrets 或独立后端），不写入仓库；
-- 把 `TravelProvider` 换成调用 HTTP API 的实现；
-- 保留同样的 `QueryService`、生成、指标和图表流程。
+页面启动时会自动选择 provider：
 
-不要把本机 `run.sh` 路径写进云端部署说明，也不要把真实 Key 提交到 GitHub。
+- 本机存在 Git Bash、`run.sh`：使用 `FlyAICliProvider`；
+- 云端或本地没有 `run.sh`：使用 `FlyAINodeProvider`，通过 `flyai` 或 `npx` 调用 FlyAI CLI。
+
+云端配置：
+
+1. 在 Streamlit Cloud 对应应用的 **Settings → Secrets** 中填写：
+
+   ```toml
+   FLYAI_API_KEY = "你的飞猪 Key"
+   ```
+
+2. 重新部署/Reboot 应用，使依赖和 Secrets 生效。
+3. 进入「在线查询任意日期」，选择日期并查询。首次查询可能需要 `npx` 下载 CLI，之后会使用缓存。
+
+注意：
+
+- 不把 Key 写入仓库；`.streamlit/secrets.toml` 已被 `.gitignore` 忽略，`.streamlit/secrets.toml.example` 只是格式示例；
+- 如果 Streamlit Cloud 未成功安装 Node/npm，或 `npx` 无法访问 npm，页面会提示云端 provider 不可用，不会生成假数据；
+- 查询仍按 `route.json` 的 12 条 `query_legs` 逐条执行，全部成功后写入缓存；
+- 不要把本机 `run.sh` 路径写进云端部署说明，也不要把真实 Key 提交到 GitHub。
 
 ## 测试
 

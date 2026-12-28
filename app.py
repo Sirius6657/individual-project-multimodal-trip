@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import date
 
 import pandas as pd
@@ -15,7 +16,13 @@ from core.generator import (
 from core.loader import DEFAULT_ROUTE_DIR
 from core.metrics import compare_to_baseline
 from core.models import Scheme
-from core.online import FlyAICliProvider, QueryError, QueryService, QueryUnavailable
+from core.online import (
+    FlyAICliProvider,
+    FlyAINodeProvider,
+    QueryError,
+    QueryService,
+    QueryUnavailable,
+)
 
 st.set_page_config(
     page_title="多模式城际出行决策看板",
@@ -28,11 +35,25 @@ st.caption(
     "以沈阳—成都为案例 · 框架与数据按路线包组织 · 支持查询快照与按需在线查询，不是实时订票系统"
 )
 
+def _get_flyai_secret() -> str | None:
+    try:
+        value = st.secrets.get("FLYAI_API_KEY")
+    except Exception:
+        value = None
+    value = value or os.environ.get("FLYAI_API_KEY")
+    return str(value).strip() if value else None
+
+
+def _build_query_service() -> QueryService:
+    local_provider = FlyAICliProvider()
+    if local_provider.available():
+        return QueryService(DEFAULT_ROUTE_DIR, provider=local_provider)
+    cloud_provider = FlyAINodeProvider(api_key=_get_flyai_secret())
+    return QueryService(DEFAULT_ROUTE_DIR, provider=cloud_provider)
+
+
 try:
-    service = QueryService(
-        DEFAULT_ROUTE_DIR,
-        provider=FlyAICliProvider(),
-    )
+    service = _build_query_service()
 except Exception as exc:  # pragma: no cover - visible only in Streamlit
     st.error(f"路线包加载失败：{exc}")
     st.stop()
@@ -110,8 +131,8 @@ try:
 except QueryUnavailable as exc:
     st.error(f"无法获取 {active_date} 的数据：{exc}")
     st.caption(
-        "在线查询需要本机安装 FlyAI CLI 并配置 travel-planner 的 run.sh；"
-        "云端部署时需改用服务器端 HTTP provider。"
+        "在线查询需要本机 FlyAI CLI + run.sh，或云端 Node/npx + "
+        "FLYAI_API_KEY（Streamlit Secrets）；请检查对应环境配置。"
     )
     st.stop()
 except (QueryError, ValueError) as exc:
