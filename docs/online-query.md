@@ -80,6 +80,8 @@ npm
 
    ```toml
    FLYAI_API_KEY = "你的飞猪 Key"
+   # 可选：高德控制台单独的「Web服务」Key，用于跨站/跨机场文字换乘建议
+   AMAP_WEB_KEY = "你的高德 Web 服务 Key"
    ```
 
 2. 重新部署/Reboot 应用，使依赖和 Secrets 生效。
@@ -91,6 +93,7 @@ npm
 - 如果 Streamlit Cloud 未成功安装 Node/npm，或 `npx` 无法访问 npm，页面会提示云端 provider 不可用，不会生成假数据；
 - 默认沈阳—成都快照路线仍按 `route.json` 的 `query_legs` 执行；自选始终点/换乘组合会按页面选择动态生成 `query_legs`（直达 + 每个换乘城市的往返两段 × 航班/火车），全部成功后写入缓存；
 - 不要把本机 `run.sh` 路径写进云端部署说明，也不要把真实 Key 提交到 GitHub。
+- `AMAP_WEB_KEY` 是可选的接驳辅助；高德 Web 服务只提供地点/路线估算，不替代航班火车查询，失败或未配置时继续使用规则缓冲。
 
 ## 测试
 

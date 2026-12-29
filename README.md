@@ -92,7 +92,7 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-当前没有 API Key 也能启动页面并使用已有快照；「在线查询任意日期」在本地需要 FlyAI CLI、Git Bash 和旅行规划器的 `run.sh`，在 Streamlit Cloud 上使用 Node/npx provider。云端 Key 放在 Streamlit Cloud 的 **Settings → Secrets**（`FLYAI_API_KEY`），不写入仓库；具体步骤见 `docs/online-query.md`。
+当前没有 API Key 也能启动页面并使用已有快照；「在线查询任意日期」在本地需要 FlyAI CLI、Git Bash 和旅行规划器的 `run.sh`，在 Streamlit Cloud 上使用 Node/npx provider。云端 Key 放在 Streamlit Cloud 的 **Settings → Secrets**（`FLYAI_API_KEY`），不写入仓库；具体步骤见 `docs/online-query.md`。高德为可选功能：在 Secrets 增加 `AMAP_WEB_KEY`（高德控制台单独的「Web服务」Key，不是 JS API Key），配置后跨站/跨机场换乘会显示文字接驳建议；未配置或请求失败时回退到规则缓冲。
 
 ## 路线包约定
 
@@ -107,7 +107,7 @@ python -m unittest discover -s tests -v
 - 地图导航、自动购票、支付、酒店/景点；
 - 全国所有城市/全部路线预置快照（当前提供 60 个始终点候选和动态在线查询）；
 - 复杂 AHP/TOPSIS、价格预测或黑箱排序；
-- 地图作为主视觉（高德仅可在后台做位置/换乘校核）。
+- 地图作为主视觉（高德 Web 服务仅用于跨站/跨机场的文字换乘建议和位置校核，不作为页面主视图）。
 
 ## 完成标准（先版本）
 

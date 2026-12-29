@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
+from core.amap import AmapClient, AmapError
 from core.charts import price_vs_duration_chart
 from core.cities import (
     CITY_NAMES,
@@ -72,6 +73,30 @@ def _build_provider():
     if local_provider.available():
         return local_provider
     return FlyAINodeProvider(api_key=_get_flyai_secret())
+
+
+def _get_amap_web_key() -> str | None:
+    try:
+        value = st.secrets.get("AMAP_WEB_KEY")
+    except Exception:
+        value = None
+    value = value or os.environ.get("AMAP_WEB_KEY")
+    return str(value).strip() if value else None
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _amap_transfer_cached(
+    origin_name: str,
+    destination_name: str,
+    city: str,
+) -> dict | None:
+    key = _get_amap_web_key()
+    if not key:
+        return None
+    try:
+        return AmapClient(key).transfer_advice(origin_name, destination_name, city)
+    except AmapError as exc:
+        return {"available": False, "error": str(exc)}
 
 
 try:
@@ -351,6 +376,35 @@ def leg_destination_label(leg) -> str:
     )
 
 
+def render_amap_transfer_advice(previous_leg, next_leg, required_min: int) -> None:
+    """Show a text-only AMap transfer suggestion for cross-place changes."""
+    arrival_name = (previous_leg.destination_name or "").strip()
+    departure_name = (next_leg.origin_name or "").strip()
+    city = previous_leg.destination or next_leg.origin
+    if not arrival_name or not departure_name or not city:
+        return
+    advice = _amap_transfer_cached(arrival_name, departure_name, city)
+    if not advice:
+        return
+    if not advice.get("available"):
+        st.caption(f"高德换乘建议暂不可用：{advice.get('error', '未知错误')}")
+        return
+    if advice.get("same_place"):
+        st.caption("高德识别到达站/机场与下一段出发站/机场为同一地点。")
+        return
+    duration_min = int(advice.get("duration_min") or 0)
+    distance = advice.get("distance_km")
+    distance_text = f"，约 {float(distance):.1f} 公里" if distance is not None else ""
+    suggested = max(required_min, duration_min + 30)
+    st.info(
+        f"高德换乘建议：{arrival_name} → {departure_name}，"
+        f"{advice.get('mode_label', '接驳')}约 {format_duration(duration_min)}{distance_text}；"
+        f"按规则最小缓冲 {format_duration(required_min)}，建议至少预留 "
+        f"{format_duration(suggested)}。"
+    )
+    st.caption("高德仅提供地点与市内接驳路线估算；实际请以现场交通、值机和安检要求为准。")
+
+
 def render_itinerary(scheme: Scheme) -> None:
     """Render segment times, places and transfer buffer details."""
     for index, leg in enumerate(scheme.legs, start=1):
@@ -386,6 +440,7 @@ def render_itinerary(scheme: Scheme) -> None:
                     f"{leg_origin_label(next_leg)}；到达 {arrive}，下一段 {next_depart} 出发，"
                     f"等待 {wait_text}；规则最小缓冲 {format_duration(required)}。"
                 )
+                render_amap_transfer_advice(leg, next_leg, required)
 
 
 def render_query_links(scheme: Scheme, *, compact: bool = False) -> None:
@@ -673,6 +728,6 @@ with st.expander("数据来源、快照与局限"):
         "换乘城市为综合交通枢纽或知名旅游城市，与始终点相同的城市会被自动忽略。"
     )
     st.write(
-        "- 当前输出只展示机场/车站名称、代码和城市，不包含高德地图坐标、地址或道路距离；"
-        "高德接入留待后续迭代。"
+        "- 高德 Web 服务仅提供地点与市内接驳路线估算；配置 AMAP_WEB_KEY 后，"
+        "跨站或跨机场换乘会给出文字建议，失败时回退到规则缓冲，不以地图作为主视图。"
     )
