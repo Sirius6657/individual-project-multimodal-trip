@@ -48,14 +48,14 @@ from core.recommend import (
 )
 
 st.set_page_config(
-    page_title="多模式城际出行决策看板",
+    page_title="MMITR · 多模式城际出行方案推荐系统",
     page_icon="🧭",
     layout="wide",
 )
 
-st.title("多模式城际出行方案的比较与推荐")
+st.title("多模式城际出行方案推荐系统（MMITR）")
 st.caption(
-    "默认示例：沈阳—成都 · 支持自选始终点与换乘城市 · 按路线包组织 · 支持快照与在线查询，不是实时订票系统"
+    "MMITR（Multi-Modal Intercity Travel Recommendation）· 默认示例：沈阳—成都 · 支持自选始终点与换乘城市 · 按路线包组织 · 支持快照与在线查询"
 )
 
 

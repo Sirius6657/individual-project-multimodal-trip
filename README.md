@@ -1,5 +1,6 @@
-# 多模式城际出行方案的比较与推荐
+# 多模式城际出行方案推荐系统（MMITR）
 
+> Multi-Modal Intercity Travel Recommendation
 > 个人数据分析项目 · 以沈阳—成都为案例
 > 西南财经大学《数据分析与可视化》2026–2027 学年第一学期
 
