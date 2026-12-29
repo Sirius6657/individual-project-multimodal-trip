@@ -567,9 +567,15 @@ for column, (role, scheme) in zip(primary_columns, primary):
         with st.container(border=True):
             st.markdown(f"#### {role}")
             st.caption(mode_family(scheme))
-            price_column, duration_column = st.columns(2)
-            price_column.metric("总价", f"¥{scheme.total_price_cny:.0f}")
-            duration_column.metric("总耗时", format_duration(scheme.total_duration_min))
+            st.markdown(
+                "<div style='display:flex;gap:24px;flex-wrap:wrap;margin:4px 0 8px;'>"
+                f"<div><div style='color:#6b7280;font-size:0.85rem;'>总价</div>"
+                f"<div style='font-size:1.55rem;font-weight:600;line-height:1.3;'>¥{scheme.total_price_cny:.0f}</div></div>"
+                f"<div><div style='color:#6b7280;font-size:0.85rem;'>总耗时</div>"
+                f"<div style='font-size:1.55rem;font-weight:600;line-height:1.3;'>{format_duration(scheme.total_duration_min)}</div></div>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
             reasons = recommendation_reasons(
                 scheme,
                 baseline,
