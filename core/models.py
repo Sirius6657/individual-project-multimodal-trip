@@ -34,6 +34,7 @@ class Segment:
     source_url: str = ""
     collected_at: Optional[datetime] = None
     notes: str = ""
+    journey_type: str = ""
 
     @property
     def price_known(self) -> bool:

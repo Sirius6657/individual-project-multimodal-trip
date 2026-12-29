@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Iterable, Sequence
 
+from .formatting import format_duration, is_rail_high_speed, is_rail_transfer
 from .generator import required_transfer_minutes, transfer_wait_minutes
 from .metrics import compare_to_baseline
 from .models import Scheme
@@ -25,13 +26,18 @@ def mode_family(scheme: Scheme) -> str:
     """Short human-readable family label for a scheme."""
     modes = {leg.mode for leg in scheme.legs}
     if len(scheme.legs) == 1:
-        return "直飞" if modes == {"flight"} else "火车直达"
+        leg = scheme.legs[0]
+        if modes == {"flight"}:
+            return "直飞"
+        if is_rail_transfer(leg):
+            return "铁路中转（含高铁）" if is_rail_high_speed(leg) else "铁路中转"
+        return "高铁/动车直达" if is_rail_high_speed(leg) else "火车直达"
     if "flight" in modes and "train" in modes:
-        return "空铁联运"
+        return "空铁联运（含高铁）" if any(is_rail_high_speed(leg) for leg in scheme.legs) else "空铁联运"
     if modes == {"flight"}:
         return "双飞中转"
     if modes == {"train"}:
-        return "火车中转"
+        return "火车中转（含高铁）" if any(is_rail_high_speed(leg) for leg in scheme.legs) else "火车中转"
     return "混合中转"
 
 
@@ -140,9 +146,9 @@ def transfer_text(scheme: Scheme) -> list[str]:
         if wait is None:
             wait_text = "等待时间未知"
         else:
-            wait_text = f"等待 {wait} 分钟"
+            wait_text = f"等待 {format_duration(wait)}"
         statements.append(
-            f"{previous.destination}：{wait_text}（当前规则最小缓冲 {required} 分钟）"
+            f"{previous.destination}：{wait_text}（当前规则最小缓冲 {format_duration(required)}）"
         )
     return statements
 
@@ -162,9 +168,9 @@ def recommendation_reasons(
     if price is None or duration is None:
         return ["缺少完整价格或时长，不能作为可靠推荐。"]
 
-    hours = duration / 60.0
+    duration_text = format_duration(duration)
     if role == "省时首选":
-        reasons.append(f"省时间：总耗时约 {hours:.1f} 小时，是当前可行方案中最短的。")
+        reasons.append(f"省时间：总耗时约 {duration_text}，是当前可行方案中最短的。")
     elif role == "性价比首选":
         reasons.append(f"性价比高：总价 ¥{price:.0f}，是在相对较快方案中优先选出的低价选项。")
     elif role == "路过旅游城市":
@@ -179,7 +185,7 @@ def recommendation_reasons(
             reasons.append("中转路线，可把中转城市作为顺路停留的备选点。")
     else:
         reasons.append(
-            f"综合备选：总价 ¥{price:.0f}、总耗时约 {hours:.1f} 小时，适合作为其他条件下的替代。"
+            f"综合备选：总价 ¥{price:.0f}、总耗时约 {duration_text}，适合作为其他条件下的替代。"
         )
 
     comparison = compare_to_baseline(scheme, baseline)
@@ -188,7 +194,7 @@ def recommendation_reasons(
     if saving is not None and extra is not None:
         if saving > 0 and extra > 0:
             reasons.append(
-                f"比最低价直飞省 ¥{saving:.0f}，多花约 {extra / 60:.1f} 小时。"
+                f"比最低价直飞省 ¥{saving:.0f}，多花约 {format_duration(extra)}。"
             )
         elif saving > 0 and extra <= 0:
             reasons.append(
@@ -196,11 +202,11 @@ def recommendation_reasons(
             )
         elif saving <= 0:
             reasons.append(
-                f"比最低价直飞贵 ¥{abs(saving):.0f}，额外耗时约 {extra / 60:.1f} 小时；"
+                f"比最低价直飞贵 ¥{abs(saving):.0f}，额外耗时约 {format_duration(extra)}；"
                 "主要价值在时刻或中转体验。"
             )
         elif extra > 0:
-            reasons.append(f"比最低价直飞多花约 {extra / 60:.1f} 小时，省钱不明显。")
+            reasons.append(f"比最低价直飞多花约 {format_duration(extra)}，省钱不明显。")
 
     if len(scheme.legs) > 1:
         for statement in transfer_text(scheme):

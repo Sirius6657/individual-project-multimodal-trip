@@ -29,7 +29,7 @@ Streamlit 日期输入
 - `FlyAICliProvider`：本地 FlyAI CLI 适配器，通过旅行规划器的 `run.sh` 注入环境变量后调用；
 - `FlyAINodeProvider`：云端 Node 适配器，通过 `flyai` 或 `npx --yes @fly-ai/flyai-cli@1.0.16` 调用同一 CLI，API Key 只注入子进程环境变量；
 - `QueryService`：静态快照 → 缓存 → 在线查询的解析顺序；
-- `parse_flyai_payload()`：把 FlyAI JSON 标准化为 `Segment`，只保留 `journeyType == 直达` 的单段行程；
+- `parse_flyai_payload()`：把 FlyAI JSON 标准化为 `Segment`；航班保留 `journeyType == 直达` 的单段行程，铁路保留直达及中转行程（中转合并为一条铁路段并在 `notes` 记录内部换乘车次）；
 - `ProviderResponse` / `QueryOutcome`：返回值对象。
 
 ## 查询配置
@@ -100,7 +100,7 @@ npm
 
 ## 当前限制
 
-- 在线查询只保留直达单段记录；一次换乘由 `core/generator.py` 根据这些段组合；
+- 航班在线结果只保留直达单段记录；铁路保留直达及中转行程（中转作为一条整体铁路段）；跨方式的一次换乘由 `core/generator.py` 根据这些段组合；
 - 在线结果写入 `data/cache/`，该目录已加入 `.gitignore`；
 - 缓存没有自动过期；需要重新查询时可在代码中传 `refresh=True` 或清理对应日期缓存；
 - 查询失败或中途异常不会写入部分缓存，避免把不完整的快照当成完整结果；

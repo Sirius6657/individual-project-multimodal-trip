@@ -38,9 +38,13 @@ FIELDS = [
     "origin",
     "origin_code",
     "origin_type",
+    "origin_name",
+    "origin_term",
     "destination",
     "destination_code",
     "destination_type",
+    "destination_name",
+    "destination_term",
     "mode",
     "carrier",
     "service_no",
@@ -52,6 +56,7 @@ FIELDS = [
     "source_url",
     "collected_at",
     "notes",
+    "journey_type",
 ]
 
 
@@ -107,10 +112,12 @@ def parse_flyai_payload(
     source: str = "飞猪 FlyAI CLI",
     collected_at: datetime | None = None,
 ) -> list[Segment]:
-    """Convert a FlyAI search response into directly usable Segment rows.
+    """Convert a FlyAI search response into usable Segment rows.
 
-    Only direct single-segment journeys are kept.  Missing prices are kept as
-    ``None`` and never replaced with a synthetic number.
+    Flights keep only direct single-segment journeys.  Trains keep direct
+    journeys and also store multi-segment rail transfers as one combined leg
+    with the internal segments recorded in ``notes``. Missing prices are kept
+    as ``None`` and never replaced with a synthetic number.
     """
     if kind not in {"flight", "train"}:
         raise ValueError(f"unsupported transport kind: {kind}")
@@ -118,52 +125,86 @@ def parse_flyai_payload(
     collected_at = collected_at or datetime.now().astimezone()
     items = (payload.get("data") or {}).get("itemList") or []
     segments: list[Segment] = []
+    prefix = _clean_label(label)
     for item in items:
         journeys = item.get("journeys") or []
         if not journeys:
             continue
         journey = journeys[0]
         legs = journey.get("segments") or []
-        if journey.get("journeyType") != "直达" or len(legs) != 1:
+        journey_type = str(journey.get("journeyType") or "")
+        if mode == "flight":
+            if journey_type != "直达" or len(legs) != 1:
+                continue
+            leg = legs[0]
+            first, last = leg, leg
+        elif journey_type == "直达" and len(legs) == 1:
+            first = last = legs[0]
+        elif journey_type == "中转" and len(legs) >= 2:
+            first, last = legs[0], legs[-1]
+        else:
             continue
-        leg = legs[0]
-        segment_date = str(leg.get("depDateTime", ""))[:10] or travel_date
+        segment_date = str(first.get("depDateTime", ""))[:10] or travel_date
         if travel_date and segment_date != travel_date:
             continue
         price = _parse_float(item.get("ticketPrice", item.get("price")))
-        prefix = _clean_label(label)
         segment_id = (
             f"{'F' if mode == 'flight' else 'T'}-"
             f"{segment_date.replace('-', '') or 'undated'}-{prefix}-{len(segments) + 1:03d}"
         )
+        if journey_type == "中转":
+            service_no = " + ".join(
+                str(leg.get("marketingTransportNo", "")) for leg in legs
+            )
+            carrier = " → ".join(
+                str(leg.get("marketingTransportName", "")) for leg in legs
+            )
+            duration_min = _parse_int(item.get("totalDuration")) or _parse_int(
+                journey.get("totalDuration")
+            )
+            detail = "；".join(
+                f"{leg.get('marketingTransportNo', '')} "
+                f"{leg.get('depStationName', '')} "
+                f"{str(leg.get('depDateTime', ''))[5:16]} → "
+                f"{leg.get('arrStationName', '')} "
+                f"{str(leg.get('arrDateTime', ''))[5:16]}"
+                for leg in legs
+            )
+            notes = (
+                f"内部换乘：{detail}；"
+                f"座位：{first.get('seatClassName', '')}"
+            )
+        else:
+            service_no = str(first.get("marketingTransportNo", ""))
+            carrier = str(first.get("marketingTransportName", ""))
+            duration_min = _parse_int(first.get("duration"))
+            notes = f"seat={first.get('seatClassName', '')}; query={prefix}"
         segments.append(
             Segment(
                 segment_id=segment_id,
-                origin=str(leg.get("depCityName", "")),
-                origin_code=str(leg.get("depStationCode", "")),
+                origin=str(first.get("depCityName", "")),
+                origin_code=str(first.get("depStationCode", "")),
                 origin_type="airport" if mode == "flight" else "station",
-                origin_name=str(leg.get("depStationName", "") or ""),
-                origin_term=str(leg.get("depTerm", "") or ""),
-                destination=str(leg.get("arrCityName", "")),
-                destination_code=str(leg.get("arrStationCode", "")),
+                origin_name=str(first.get("depStationName", "") or ""),
+                origin_term=str(first.get("depTerm", "") or ""),
+                destination=str(last.get("arrCityName", "")),
+                destination_code=str(last.get("arrStationCode", "")),
                 destination_type="airport" if mode == "flight" else "station",
-                destination_name=str(leg.get("arrStationName", "") or ""),
-                destination_term=str(leg.get("arrTerm", "") or ""),
+                destination_name=str(last.get("arrStationName", "") or ""),
+                destination_term=str(last.get("arrTerm", "") or ""),
                 mode=mode,
-                carrier=str(leg.get("marketingTransportName", "")),
-                service_no=str(leg.get("marketingTransportNo", "")),
+                carrier=carrier,
+                service_no=service_no,
                 travel_date=segment_date,
-                depart_time=_parse_datetime(leg.get("depDateTime")),
-                arrive_time=_parse_datetime(leg.get("arrDateTime")),
-                duration_min=_parse_int(leg.get("duration")),
+                depart_time=_parse_datetime(first.get("depDateTime")),
+                arrive_time=_parse_datetime(last.get("arrDateTime")),
+                duration_min=duration_min,
                 price_cny=price,
                 source=source,
                 source_url=str(item.get("jumpUrl", "")),
                 collected_at=collected_at,
-                notes=(
-                    f"seat={leg.get('seatClassName', '')}; "
-                    f"query={prefix}"
-                ),
+                notes=notes,
+                journey_type=journey_type,
             )
         )
     return segments
@@ -598,7 +639,7 @@ class QueryService:
                         "raw_status": response.raw.get("status"),
                         "raw_message": response.raw.get("message"),
                         "items": len(items),
-                        "kept_direct": len(response.segments),
+                        "kept_rows": len(response.segments),
                         "collected_at": response.collected_at.isoformat(timespec="seconds"),
                     }
                 )
@@ -617,7 +658,8 @@ class QueryService:
             "direct_rows": len(all_segments),
             "queries": queries,
             "notes": [
-                "在线查询只保留 journeys[0].journeyType == 直达 的单段行程。",
+                "航班只保留 journeys[0].journeyType == 直达 的单段行程；铁路保留直达及中转行程。",
+                "铁路中转行程作为一条整体铁路段保存，价格/时长为整段参考，notes 保留内部车次明细。",
                 "价格均为查询时点参考价，不是库存或出票承诺。",
                 "原始响应保存在 data/cache/<route_id>/<date>/raw/。",
             ],
@@ -649,9 +691,13 @@ class QueryService:
                         "origin": segment.origin,
                         "origin_code": segment.origin_code,
                         "origin_type": segment.origin_type,
+                        "origin_name": segment.origin_name,
+                        "origin_term": segment.origin_term,
                         "destination": segment.destination,
                         "destination_code": segment.destination_code,
                         "destination_type": segment.destination_type,
+                        "destination_name": segment.destination_name,
+                        "destination_term": segment.destination_term,
                         "mode": segment.mode,
                         "carrier": segment.carrier,
                         "service_no": segment.service_no,
@@ -663,5 +709,6 @@ class QueryService:
                         "source_url": segment.source_url,
                         "collected_at": segment.collected_at.isoformat(timespec="seconds") if segment.collected_at else "",
                         "notes": segment.notes,
+                        "journey_type": segment.journey_type,
                     }
                 )

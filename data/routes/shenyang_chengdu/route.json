@@ -36,5 +36,5 @@
     {"label": "SY_XA", "kind": "train", "origin": "沈阳", "destination": "西安"},
     {"label": "XIY_CD", "kind": "train", "origin": "西安", "destination": "成都"}
   ],
-  "notes": "已接入 2027-01-01、01-02、01-04、01-08、01-10 共 5 个出发日的 FlyAI 查询快照；query_legs 配置用于无快照日期的在线查询。"
+  "notes": "已接入 2027-01-01、01-02、01-04、01-08、01-10 共 5 个出发日的 FlyAI 查询快照；航班保留直达，铁路保留直达及中转行程（含高铁/动车）；query_legs 配置用于无快照日期的在线查询。"
 }

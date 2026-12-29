@@ -150,7 +150,7 @@ class RecommendTests(unittest.TestCase):
         joined = " ".join(reasons)
         self.assertIn("路过旅游城市", joined)
         self.assertIn("西安", joined)
-        self.assertIn("等待 120 分钟", joined)
+        self.assertIn("等待 2小时", joined)
         self.assertIn("心理价位", joined)
 
     def test_mode_family(self) -> None:

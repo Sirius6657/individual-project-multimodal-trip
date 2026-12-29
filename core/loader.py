@@ -87,6 +87,7 @@ def load_segments(path: Path) -> list[Segment]:
                 source_url=row.get("source_url", "").strip(),
                 collected_at=_parse_datetime(row.get("collected_at")),
                 notes=row.get("notes", "").strip(),
+                journey_type=row.get("journey_type", "").strip(),
             )
         )
     return segments

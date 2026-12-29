@@ -7,6 +7,12 @@ import pandas as pd
 import streamlit as st
 
 from core.charts import price_vs_duration_chart
+from core.formatting import (
+    format_duration,
+    leg_mode_label,
+    links_markdown,
+    scheme_query_links,
+)
 from core.generator import (
     build_schemes,
     required_transfer_minutes,
@@ -176,7 +182,7 @@ baseline = min(
 
 
 def mode_label(scheme: Scheme) -> str:
-    return " → ".join("航班" if leg.mode == "flight" else "火车" for leg in scheme.legs)
+    return " → ".join(leg_mode_label(leg) for leg in scheme.legs)
 
 
 def scheme_label(scheme: Scheme) -> str:
@@ -225,19 +231,21 @@ def leg_destination_label(leg) -> str:
 def render_itinerary(scheme: Scheme) -> None:
     """Render segment times, places and transfer buffer details."""
     for index, leg in enumerate(scheme.legs, start=1):
-        mode_text = "航班" if leg.mode == "flight" else "火车"
+        mode_text = leg_mode_label(leg)
         depart = leg.depart_time.strftime("%m-%d %H:%M") if leg.depart_time else "时间未知"
         arrive = leg.arrive_time.strftime("%m-%d %H:%M") if leg.arrive_time else "时间未知"
         st.markdown(f"**{index}. {mode_text} {leg.service_no or '未命名'}**")
         st.write(f"出发：{leg_origin_label(leg)} · {depart}")
         price_text = f"¥{leg.price_cny:.0f}" if leg.price_cny is not None else "价格未知"
-        duration_text = f"{leg.duration_min} 分钟" if leg.duration_min is not None else "时长未知"
+        duration_text = format_duration(leg.duration_min)
         st.write(f"到达：{leg_destination_label(leg)} · {arrive} · {duration_text} · {price_text}")
+        if leg.journey_type == "中转" and leg.notes:
+            st.caption(leg.notes)
         if index < len(scheme.legs):
             next_leg = scheme.legs[index]
             wait = transfer_wait_minutes(leg, next_leg)
             required = required_transfer_minutes(leg, next_leg)
-            wait_text = f"{wait} 分钟" if wait is not None else "时间未知"
+            wait_text = format_duration(wait) if wait is not None else "时间未知"
             next_depart = (
                 next_leg.depart_time.strftime("%m-%d %H:%M")
                 if next_leg.depart_time
@@ -247,14 +255,30 @@ def render_itinerary(scheme: Scheme) -> None:
                 st.info(
                     f"转机/换乘：{leg_destination_label(leg)}；到达 {arrive}，"
                     f"下一段 {next_depart} 出发，等待 {wait_text}；"
-                    f"规则最小缓冲 {required} 分钟。"
+                    f"规则最小缓冲 {format_duration(required)}。"
                 )
             else:
                 st.warning(
                     f"转机/换乘涉及不同地点：{leg_destination_label(leg)} → "
                     f"{leg_origin_label(next_leg)}；到达 {arrive}，下一段 {next_depart} 出发，"
-                    f"等待 {wait_text}；规则最小缓冲 {required} 分钟。"
+                    f"等待 {wait_text}；规则最小缓冲 {format_duration(required)}。"
                 )
+
+
+def render_query_links(scheme: Scheme, *, compact: bool = False) -> None:
+    """Render 12306 links for rail legs and source links for flights."""
+    links = scheme_query_links(scheme)
+    if not links:
+        return
+    if compact:
+        st.markdown("**查询链接：** " + links_markdown(links))
+        return
+    st.markdown("**查询链接**")
+    for _kind, label, url in links:
+        if url:
+            st.link_button(label, url)
+        else:
+            st.caption(label)
 
 
 rows: list[dict] = []
@@ -301,7 +325,7 @@ for column, (role, scheme) in zip(primary_columns, primary):
             st.markdown(f"### {role}")
             st.markdown(
                 f"**{mode_family(scheme)}** · 总价 ¥{scheme.total_price_cny:.0f} · "
-                f"总耗时 {scheme.total_duration_min / 60:.1f} 小时"
+                f"总耗时 {format_duration(scheme.total_duration_min)}"
             )
             st.caption(scheme_label(scheme))
             for reason in recommendation_reasons(
@@ -314,6 +338,7 @@ for column, (role, scheme) in zip(primary_columns, primary):
                 st.markdown(f"- {reason}")
             st.markdown("**行程与换乘**")
             render_itinerary(scheme)
+            render_query_links(scheme)
 
 primary_ids = {scheme.scheme_id for _, scheme in primary}
 secondary = sorted(
@@ -351,7 +376,7 @@ else:
                 "方案": f"{mode_family(scheme)} · {scheme.scheme_id}",
                 "服务": " + ".join(leg.service_no or "未命名" for leg in scheme.legs),
                 "总价(元)": round(float(scheme.total_price_cny), 1),
-                "总耗时(h)": round(scheme.total_duration_min / 60.0, 2),
+                "总耗时": format_duration(scheme.total_duration_min),
                 "较直飞节省(元)": (
                     round(float(comparison["saving_cny"]), 1)
                     if comparison.get("saving_cny") is not None
@@ -363,6 +388,10 @@ else:
             }
         )
     st.dataframe(pd.DataFrame(secondary_rows), width="stretch", hide_index=True)
+    with st.expander("次选方案查询链接"):
+        for scheme in secondary:
+            st.markdown(f"**{scheme_label(scheme)}**")
+            render_query_links(scheme, compact=True)
 
 st.subheader("总体数据图（仅作数据真实性参考）")
 chart_df = df[

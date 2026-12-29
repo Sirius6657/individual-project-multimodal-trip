@@ -1,6 +1,9 @@
 """Normalize FlyAI raw JSON snapshots into one route-pack CSV.
 
-Only direct journeys are kept. Missing prices stay empty; no value is invented.
+Flights keep direct journeys only.  Trains keep both direct and transfer
+journeys; a transfer rail journey is stored as one rail leg with its internal
+segments described in ``notes``. Missing prices stay empty; no value is
+invented.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ FIELDS = [
     "source_url",
     "collected_at",
     "notes",
+    "journey_type",
 ]
 
 
@@ -101,42 +105,79 @@ def normalize() -> int:
                 continue
             journey = journeys[0]
             segments = journey.get("segments") or []
-            if journey.get("journeyType") != "直达" or len(segments) != 1:
-                continue
-            seg = segments[0]
+            journey_type = str(journey.get("journeyType") or "")
             mode = "flight" if kind == "flight" else "train"
-            travel_date = str(seg.get("depDateTime", ""))[:10] or file_travel_date
+            if mode == "flight":
+                if journey_type != "直达" or len(segments) != 1:
+                    continue
+                seg = segments[0]
+                first = last = seg
+            elif journey_type == "直达" and len(segments) == 1:
+                first = last = segments[0]
+            elif journey_type == "中转" and len(segments) >= 2:
+                first, last = segments[0], segments[-1]
+            else:
+                continue
+            travel_date = str(first.get("depDateTime", ""))[:10] or file_travel_date
             price = item.get("ticketPrice", item.get("price"))
             if price is None:
                 price = ""
+            if journey_type == "中转":
+                service_no = " + ".join(
+                    str(seg.get("marketingTransportNo", "")) for seg in segments
+                )
+                carrier = " → ".join(
+                    str(seg.get("marketingTransportName", "")) for seg in segments
+                )
+                duration_min = str(
+                    item.get("totalDuration", journey.get("totalDuration", ""))
+                ).strip()
+                detail = "；".join(
+                    f"{seg.get('marketingTransportNo', '')} "
+                    f"{seg.get('depStationName', '')} "
+                    f"{str(seg.get('depDateTime', ''))[5:16]} → "
+                    f"{seg.get('arrStationName', '')} "
+                    f"{str(seg.get('arrDateTime', ''))[5:16]}"
+                    for seg in segments
+                )
+                notes = (
+                    f"内部换乘：{detail}；"
+                    f"座位：{first.get('seatClassName', '')}"
+                )
+            else:
+                service_no = str(first.get("marketingTransportNo", ""))
+                carrier = str(first.get("marketingTransportName", ""))
+                duration_min = str(first.get("duration", "")).strip()
+                notes = (
+                    f"seat={first.get('seatClassName', '')}; "
+                    f"raw_file={path.name}"
+                )
             rows.append(
                 {
                     "segment_id": f"{'F' if mode == 'flight' else 'T'}-{travel_date.replace('-', '') or 'undated'}-{len(rows) + 1:03d}",
                     "travel_date": travel_date,
-                    "origin": seg.get("depCityName", ""),
-                    "origin_code": seg.get("depStationCode", ""),
+                    "origin": first.get("depCityName", ""),
+                    "origin_code": first.get("depStationCode", ""),
                     "origin_type": "airport" if mode == "flight" else "station",
-                    "origin_name": seg.get("depStationName", "") or "",
-                    "origin_term": seg.get("depTerm", "") or "",
-                    "destination": seg.get("arrCityName", ""),
-                    "destination_code": seg.get("arrStationCode", ""),
+                    "origin_name": first.get("depStationName", "") or "",
+                    "origin_term": first.get("depTerm", "") or "",
+                    "destination": last.get("arrCityName", ""),
+                    "destination_code": last.get("arrStationCode", ""),
                     "destination_type": "airport" if mode == "flight" else "station",
-                    "destination_name": seg.get("arrStationName", "") or "",
-                    "destination_term": seg.get("arrTerm", "") or "",
+                    "destination_name": last.get("arrStationName", "") or "",
+                    "destination_term": last.get("arrTerm", "") or "",
                     "mode": mode,
-                    "carrier": seg.get("marketingTransportName", ""),
-                    "service_no": seg.get("marketingTransportNo", ""),
-                    "depart_time": seg.get("depDateTime", ""),
-                    "arrive_time": seg.get("arrDateTime", ""),
-                    "duration_min": str(seg.get("duration", "")).strip(),
+                    "carrier": carrier,
+                    "service_no": service_no,
+                    "depart_time": first.get("depDateTime", ""),
+                    "arrive_time": last.get("arrDateTime", ""),
+                    "duration_min": duration_min,
                     "price_cny": _number(price),
                     "source": "飞猪 FlyAI CLI",
                     "source_url": item.get("jumpUrl", ""),
                     "collected_at": collected_at,
-                    "notes": (
-                        f"seat={seg.get('seatClassName', '')}; "
-                        f"raw_file={path.name}"
-                    ),
+                    "notes": notes,
+                    "journey_type": journey_type,
                 }
             )
             kept += 1
@@ -149,7 +190,7 @@ def normalize() -> int:
                 "raw_status": data.get("status"),
                 "raw_message": data.get("message"),
                 "items": len(items),
-                "kept_direct": kept,
+                "kept_rows": kept,
                 "collected_at": collected_at,
             }
         )
@@ -169,8 +210,8 @@ def normalize() -> int:
         "direct_rows_by_date": dict(sorted(Counter(row["travel_date"] for row in rows).items())),
         "queries": manifest_queries,
         "notes": [
-            "只保留 journeys[0].journeyType == 直达 的单段行程。",
-            "航班查询使用 --journey-type 1；火车结果中的中转行程不写入 segments.csv。",
+            "航班只保留 journeys[0].journeyType == 直达 的单段行程。",
+            "铁路保留直达与中转行程；中转行程合并为一条铁路段，notes 记录内部车次与换乘。",
             "价格均为查询时点参考价，不是库存或出票承诺；个别日期/航线的直达航班可能缺失。",
         ],
     }
