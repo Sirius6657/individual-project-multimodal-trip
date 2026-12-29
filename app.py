@@ -162,6 +162,7 @@ with st.sidebar:
 
     if not travel_dates:
         st.caption("该始终点/换乘组合没有预置快照，将按日期在线查询。")
+    st.sidebar.subheader("日期与在线查询")
     date_mode = st.radio(
         "日期来源",
         ["已有快照", "在线查询任意日期"] if travel_dates else ["在线查询任意日期"],
@@ -213,6 +214,7 @@ with st.sidebar:
         )
     if travel_dates:
         st.caption("已有快照：" + "、".join(travel_dates))
+    st.sidebar.subheader("预算与时间价值")
     budget = st.number_input(
         "心理价位 / 预算（元）",
         min_value=0.0,
@@ -227,6 +229,8 @@ with st.sidebar:
         step=5.0,
         help="你愿意为节省 1 小时总行程额外支付多少钱；用于计算综合成本和“值不值”，不改变票价，也不替代预算。",
     )
+    st.caption("时间价值只用于综合推荐和“值不值”判断；预算仍是独立条件。")
+    st.sidebar.subheader("换乘设置")
     max_transfers = st.slider(
         "最多换乘次数",
         min_value=0,
@@ -234,18 +238,21 @@ with st.sidebar:
         value=1,
         help="0=只看直达；1=允许一次换乘。",
     )
-    st.caption("时间价值只用于综合推荐和“值不值”判断；预算仍是独立条件。")
-    st.divider()
-    st.caption("路线：" + str(route.get("title", route.get("route_id", "-"))))
-    st.caption("数据版本：" + str(route.get("data_version", "-")))
-    st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
+    with st.expander("数据版本与说明", expanded=False):
+        st.caption("路线：" + str(route.get("title", route.get("route_id", "-"))))
+        st.caption("数据版本：" + str(route.get("data_version", "-")))
+        st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
 
 if date_mode == "在线查询任意日期" and not online_ready:
     st.info("请选择出发日期后点击左侧“查询并生成方案”，再查看该始终点的在线查询结果。")
     st.stop()
 
 try:
-    outcome = service.get_segments(active_date, refresh=refresh_online)
+    if date_mode == "在线查询任意日期":
+        with st.spinner("正在查询出行数据，请稍候..."):
+            outcome = service.get_segments(active_date, refresh=refresh_online)
+    else:
+        outcome = service.get_segments(active_date, refresh=refresh_online)
 except QueryUnavailable as exc:
     st.error(f"无法获取 {active_date} 的数据：{exc}")
     st.caption(
@@ -259,9 +266,14 @@ except (QueryError, ValueError) as exc:
 
 travel_date = active_date
 segments = outcome.segments
+st.markdown(
+    f"**当前条件：** {origin} → {destination} ｜ 出发日期：{travel_date} ｜ "
+    f"预算 ¥{budget:.0f} ｜ 时间价值 ¥{time_value:.0f}/小时 ｜ "
+    f"最多换乘 {max_transfers} 次"
+)
 st.caption(
-    f"当前行程：{route.get('title', route.get('route_id', '-'))} · "
-    f"数据来源：{outcome.source_label} · 出发日期：{travel_date}"
+    f"路线：{route.get('title', route.get('route_id', '-'))} · "
+    f"数据来源：{outcome.source_label}"
 )
 day_segments = [s for s in segments if s.travel_date == travel_date]
 if not day_segments:
@@ -599,15 +611,18 @@ else:
 
 st.subheader("总体数据图")
 chart_df = df[
-    ["scheme_label", "mode_label", "total_price_cny", "total_duration_h", "saving_cny"]
+    ["scheme_id", "scheme_label", "mode_label", "total_price_cny", "total_duration_h", "saving_cny"]
 ].copy()
 chart_df["total_price_cny"] = chart_df["total_price_cny"].astype(float)
 chart_df["total_duration_h"] = chart_df["total_duration_h"].astype(float)
 chart_df["saving_cny"] = pd.to_numeric(chart_df["saving_cny"], errors="coerce")
-st.altair_chart(price_vs_duration_chart(chart_df), width="stretch")
+st.altair_chart(
+    price_vs_duration_chart(chart_df, primary_ids=primary_ids),
+    width="stretch",
+)
 st.caption(
-    "每个点是一个满足当前时长、价格和换乘约束的候选方案；横轴为总耗时、纵轴为总价。"
-    "此图展示候选方案的价格与耗时分布，不参与三个主推方案的排序。"
+    "每个点是一个满足当前时长、价格和换乘约束的候选方案；横轴为总耗时、纵轴为总价，"
+    "较大的描边点表示三个主推方案。此图展示候选方案的价格与耗时分布，不参与三个主推方案的排序。"
 )
 
 with st.expander("数据来源、快照与局限"):

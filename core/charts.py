@@ -45,9 +45,21 @@ def savings_vs_extra_time_chart(df: pd.DataFrame, time_value_cny_per_hour: float
     return (base + zero_line + value_line).interactive()
 
 
-def price_vs_duration_chart(df: pd.DataFrame) -> alt.Chart:
-    """Audit chart: every feasible scheme's total price against total time."""
-    return alt.Chart(df).mark_circle(size=75, opacity=0.75).encode(
+def price_vs_duration_chart(
+    df: pd.DataFrame,
+    primary_ids: tuple[str, ...] | list[str] = (),
+) -> alt.Chart:
+    """Audit chart: every feasible scheme's total price against total time.
+
+    Primary recommendations are drawn larger with a dark outline so they
+    stand out from the rest of the candidate cloud.
+    """
+    chart_df = df.copy()
+    if "scheme_id" in chart_df.columns:
+        chart_df["is_primary"] = chart_df["scheme_id"].isin(set(primary_ids))
+    else:
+        chart_df["is_primary"] = False
+    encodings = dict(
         x=alt.X("total_duration_h:Q", title="总耗时（小时）"),
         y=alt.Y("total_price_cny:Q", title="总价（元）"),
         color=alt.Color("mode_label:N", title="方式"),
@@ -58,4 +70,11 @@ def price_vs_duration_chart(df: pd.DataFrame) -> alt.Chart:
             alt.Tooltip("total_duration_h:Q", title="总耗时（小时）"),
             alt.Tooltip("saving_cny:Q", title="较直飞节省（元）"),
         ],
-    ).interactive()
+    )
+    base = alt.Chart(chart_df).mark_circle(size=70, opacity=0.55).encode(**encodings)
+    highlighted = (
+        alt.Chart(chart_df[chart_df["is_primary"]])
+        .mark_circle(size=170, opacity=1.0, stroke="#0F172A", strokeWidth=1.5)
+        .encode(**encodings)
+    )
+    return (base + highlighted).interactive()
