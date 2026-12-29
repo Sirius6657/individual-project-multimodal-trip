@@ -79,6 +79,7 @@ class FormattingTests(unittest.TestCase):
         self.assertEqual([kind for kind, _, _ in links], ["rail", "flight"])
         self.assertIn("12306", links[0][1])
         self.assertEqual(links[1][2], "https://example.com/flight")
+        self.assertNotIn("待商讨", links[1][1])
 
     def test_train_transfer_is_kept_as_one_rail_job(self) -> None:
         payload = {

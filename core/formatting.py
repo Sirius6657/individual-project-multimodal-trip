@@ -83,8 +83,8 @@ def build_12306_url(leg: Segment) -> str:
 def scheme_query_links(scheme: Scheme) -> list[tuple[str, str, str]]:
     """Return (kind, label, url) for every queryable leg in a scheme.
 
-    Rail legs link to 12306; flight legs use the recorded source page as a
-    temporary link and are explicitly marked as still under discussion.
+    Rail legs link to 12306; flight legs use the recorded source page where
+    available, otherwise a plain query label is returned.
     """
     links: list[tuple[str, str, str]] = []
     for leg in scheme.legs:
@@ -101,12 +101,12 @@ def scheme_query_links(scheme: Scheme) -> list[tuple[str, str, str]]:
             links.append(
                 (
                     "flight",
-                    f"航班来源页（链接待商讨）：{leg.service_no or '航班'}",
+                    f"航班来源页：{leg.service_no or '航班'}",
                     leg.source_url,
                 )
             )
         else:
-            links.append(("flight", f"航班查询链接待商讨：{leg.service_no or '航班'}", ""))
+            links.append(("flight", f"航班查询：{leg.service_no or '航班'}", ""))
     return links
 
 

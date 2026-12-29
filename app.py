@@ -566,7 +566,7 @@ else:
             st.markdown(f"**{scheme_label(scheme)}**")
             render_query_links(scheme, compact=True)
 
-st.subheader("总体数据图（仅作数据真实性参考）")
+st.subheader("总体数据图")
 chart_df = df[
     ["scheme_label", "mode_label", "total_price_cny", "total_duration_h", "saving_cny"]
 ].copy()
@@ -576,7 +576,7 @@ chart_df["saving_cny"] = pd.to_numeric(chart_df["saving_cny"], errors="coerce")
 st.altair_chart(price_vs_duration_chart(chart_df), width="stretch")
 st.caption(
     "每个点是一个满足当前时长、价格和换乘约束的候选方案；横轴为总耗时、纵轴为总价。"
-    "此图只用于核对数据分布与结果真实性，不参与三个主推方案的排序。"
+    "此图展示候选方案的价格与耗时分布，不参与三个主推方案的排序。"
 )
 
 with st.expander("数据来源、快照与局限"):
