@@ -515,13 +515,20 @@ class QueryService:
         route_dir: Path | str = DEFAULT_ROUTE_DIR,
         cache_root: Path | str = DEFAULT_CACHE_DIR,
         provider: TravelProvider | None = None,
+        *,
+        route: dict[str, Any] | None = None,
+        static_segments: list[Segment] | None = None,
     ) -> None:
         self.route_dir = Path(route_dir)
         self.cache_root = Path(cache_root)
         self.provider = provider
-        self._pack = load_route_pack(self.route_dir)
-        self.route = self._pack.route
-        self._static_segments = self._pack.segments
+        if route is not None:
+            self.route = route
+            self._static_segments = list(static_segments or [])
+        else:
+            self._pack = load_route_pack(self.route_dir)
+            self.route = self._pack.route
+            self._static_segments = self._pack.segments
         self._static_dates = (
             list(self.route.get("travel_dates") or [])
             or sorted({s.travel_date for s in self._static_segments if s.travel_date})
@@ -534,6 +541,10 @@ class QueryService:
     @property
     def static_dates(self) -> list[str]:
         return list(self._static_dates)
+
+    @property
+    def static_segments(self) -> list[Segment]:
+        return list(self._static_segments)
 
     def cache_dir_for(self, travel_date: str) -> Path:
         return self.cache_root / self.route_id / travel_date

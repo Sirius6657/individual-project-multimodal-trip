@@ -1,12 +1,24 @@
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import streamlit as st
 
 from core.charts import price_vs_duration_chart
+from core.cities import (
+    CITY_NAMES,
+    CITY_TYPE,
+    DEFAULT_HUBS,
+    HUB_CATEGORY,
+    HUB_NAMES,
+    MAX_HUBS,
+    build_online_route,
+    default_hubs_for,
+    normalize_hubs,
+    snapshot_route_config,
+)
 from core.formatting import (
     format_duration,
     leg_mode_label,
@@ -42,7 +54,7 @@ st.set_page_config(
 
 st.title("多模式城际出行方案的比较与推荐")
 st.caption(
-    "以沈阳—成都为案例 · 框架与数据按路线包组织 · 支持查询快照与按需在线查询，不是实时订票系统"
+    "默认示例：沈阳—成都 · 支持自选始终点与换乘城市 · 按路线包组织 · 支持快照与在线查询，不是实时订票系统"
 )
 
 
@@ -55,31 +67,92 @@ def _get_flyai_secret() -> str | None:
     return str(value).strip() if value else None
 
 
-def _build_query_service() -> QueryService:
+def _build_provider():
     local_provider = FlyAICliProvider()
     if local_provider.available():
-        return QueryService(DEFAULT_ROUTE_DIR, provider=local_provider)
-    cloud_provider = FlyAINodeProvider(api_key=_get_flyai_secret())
-    return QueryService(DEFAULT_ROUTE_DIR, provider=cloud_provider)
+        return local_provider
+    return FlyAINodeProvider(api_key=_get_flyai_secret())
 
 
 try:
-    service = _build_query_service()
+    provider = _build_provider()
+    base_service = QueryService(DEFAULT_ROUTE_DIR, provider=provider)
+    base_route = base_service.route
+    base_hubs = [
+        hub.get("city", "")
+        for hub in base_route.get("hubs", [])
+        if isinstance(hub, dict) and hub.get("city")
+    ]
 except Exception as exc:  # pragma: no cover - visible only in Streamlit
     st.error(f"路线包加载失败：{exc}")
     st.stop()
 
-route = service.route
-travel_dates = service.static_dates
+route = base_route
+travel_dates = base_service.static_dates
+online_ready = True
 
 with st.sidebar:
     st.header("我的条件")
-    if not travel_dates:
-        st.error("当前路线包没有可用出发日期")
+    st.subheader("行程范围")
+    origin = st.selectbox(
+        "出发城市",
+        CITY_NAMES,
+        index=CITY_NAMES.index("沈阳"),
+        format_func=lambda city: f"{city}（{CITY_TYPE.get(city, '')}）",
+    )
+    destination = st.selectbox(
+        "到达城市",
+        CITY_NAMES,
+        index=CITY_NAMES.index("成都"),
+        format_func=lambda city: f"{city}（{CITY_TYPE.get(city, '')}）",
+    )
+    if origin == destination:
+        st.error("出发城市和到达城市不能相同。")
         st.stop()
+    st.caption(
+        f"始终点候选共 {len(CITY_NAMES)} 个：省会/直辖市 + 非省会重点城市。"
+    )
+    selected_hubs = st.multiselect(
+        "换乘城市（最多 6 个）",
+        HUB_NAMES,
+        default=default_hubs_for(origin, destination),
+        format_func=lambda city: f"{city}（{HUB_CATEGORY.get(city, '换乘城市')}）",
+        help="综合交通枢纽或知名旅游城市；与始终点相同的城市会自动忽略。",
+    )
+    if len(selected_hubs) > MAX_HUBS:
+        st.warning(f"最多选择 {MAX_HUBS} 个换乘城市，将使用前 {MAX_HUBS} 个。")
+    hubs = normalize_hubs(origin, destination, selected_hubs)
+    if hubs != list(selected_hubs):
+        st.caption("已自动处理与始终点相同的换乘城市，或超出上限的选择。")
+    snapshot_ok = (
+        origin == base_route.get("origin", {}).get("city")
+        and destination == base_route.get("destination", {}).get("city")
+        and set(hubs).issubset(set(base_hubs))
+    )
+    if snapshot_ok:
+        route_config = snapshot_route_config(base_route, hubs)
+        static_segments = base_service.static_segments
+    else:
+        route_config = build_online_route(origin, destination, hubs)
+        static_segments = []
+    service = QueryService(
+        DEFAULT_ROUTE_DIR,
+        provider=provider,
+        route=route_config,
+        static_segments=static_segments,
+    )
+    route = service.route
+    travel_dates = service.static_dates
+    route_key = (
+        f"{origin}|{destination}|{','.join(hubs)}|"
+        f"{route.get('route_id', '')}"
+    )
+
+    if not travel_dates:
+        st.caption("该始终点/换乘组合没有预置快照，将按日期在线查询。")
     date_mode = st.radio(
         "日期来源",
-        ["已有快照", "在线查询任意日期"],
+        ["已有快照", "在线查询任意日期"] if travel_dates else ["在线查询任意日期"],
         index=0,
     )
     refresh_online = False
@@ -88,9 +161,12 @@ with st.sidebar:
         active_date = travel_date
     else:
         today = date.today()
-        default_date = date.fromisoformat(travel_dates[0])
-        if default_date < today:
-            default_date = today
+        if travel_dates:
+            default_date = date.fromisoformat(travel_dates[0])
+            if default_date < today:
+                default_date = today + timedelta(days=1)
+        else:
+            default_date = today + timedelta(days=1)
         picked_date = st.date_input(
             "出发日期",
             value=default_date,
@@ -103,11 +179,28 @@ with st.sidebar:
             help="不勾选时优先读本地缓存；勾选后强制重新调用 FlyAI。",
         )
         if st.button("查询并生成方案", type="primary", use_container_width=True):
-            st.session_state["query_date"] = picked_date.isoformat()
-        active_date = str(st.session_state.get("query_date", default_date.isoformat()))
-        if active_date not in travel_dates:
-            st.caption("先读本地缓存；没有缓存时调用 FlyAI 在线查询并生成方案。")
-    st.caption("已有快照：" + "、".join(travel_dates))
+            st.session_state["query_request"] = {
+                "route_key": route_key,
+                "date": picked_date.isoformat(),
+                "refresh": refresh_online,
+            }
+        request = st.session_state.get("query_request")
+        if (
+            isinstance(request, dict)
+            and request.get("route_key") == route_key
+            and request.get("date") == picked_date.isoformat()
+        ):
+            active_date = str(request["date"])
+            refresh_online = bool(request.get("refresh", False))
+        else:
+            active_date = picked_date.isoformat()
+            online_ready = False
+        st.caption(
+            f"本次在线查询将请求 {len(route.get('query_legs', []))} 个路段；"
+            "首次查询可能需要几十秒，之后优先复用缓存。"
+        )
+    if travel_dates:
+        st.caption("已有快照：" + "、".join(travel_dates))
     budget = st.number_input(
         "心理价位 / 预算（元）",
         min_value=0.0,
@@ -130,11 +223,14 @@ with st.sidebar:
         help="0=只看直达；1=允许一次换乘。",
     )
     st.caption("当前版本的主推方案不按时间价值排序；时间价值参数仅暂时保留。")
-    if len(travel_dates) == 1:
-        st.caption(f"当前仅接入 {len(travel_dates)} 个出发日的快照。")
     st.divider()
+    st.caption("路线：" + str(route.get("title", route.get("route_id", "-"))))
     st.caption("数据版本：" + str(route.get("data_version", "-")))
     st.caption("金额来自已有快照或本次在线查询结果；价格以实际购票时为准。")
+
+if date_mode == "在线查询任意日期" and not online_ready:
+    st.info("请选择出发日期后点击左侧“查询并生成方案”，再查看该始终点的在线查询结果。")
+    st.stop()
 
 try:
     outcome = service.get_segments(active_date, refresh=refresh_online)
@@ -151,7 +247,10 @@ except (QueryError, ValueError) as exc:
 
 travel_date = active_date
 segments = outcome.segments
-st.caption(f"当前数据来源：{outcome.source_label} · 出发日期：{travel_date}")
+st.caption(
+    f"当前行程：{route.get('title', route.get('route_id', '-'))} · "
+    f"数据来源：{outcome.source_label} · 出发日期：{travel_date}"
+)
 day_segments = [s for s in segments if s.travel_date == travel_date]
 if not day_segments:
     st.warning("该日期查询结果为空，无法生成方案。")
@@ -438,10 +537,20 @@ with st.expander("数据来源、快照与局限"):
         "- 换乘缓冲是保守规则估算（同场/同站、跨场/跨站），"
         "用于排除明显赶不上下一段的组合，不是航司/铁路的联程保障。"
     )
+    if travel_dates:
+        st.write(
+            f"- 已有 {len(travel_dates)} 个出发日的快照：{', '.join(travel_dates)}；"
+            "其他未来日期在“在线查询任意日期”模式下按需查询，并优先复用本地缓存；"
+            "结论不应外推到未查询的日期或未采集的路线。"
+        )
+    else:
+        st.write(
+            "- 当前为自选始终点/换乘城市的动态路线，没有预置快照；"
+            "首次查询调用 FlyAI 在线接口并写入 data/cache/，后续优先复用缓存。"
+        )
     st.write(
-        f"- 已有 {len(travel_dates)} 个出发日的快照：{', '.join(travel_dates)}；"
-        "其他未来日期在“在线查询任意日期”模式下按需查询，并优先复用本地缓存；"
-        "结论不应外推到未查询的日期或未采集的路线。"
+        "- 始终点候选限定为省会/直辖市或非省会重点城市；"
+        "换乘城市为综合交通枢纽或知名旅游城市，与始终点相同的城市会被自动忽略。"
     )
     st.write(
         "- 当前输出只展示机场/车站名称、代码和城市，不包含高德地图坐标、地址或道路距离；"

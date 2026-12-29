@@ -41,6 +41,8 @@ Streamlit 日期输入
 
 增加路线或枢纽时，先扩展路线包和 `query_legs`，再让 `QueryService` 读取配置；不要把城市和 OD 写死在页面里。
 
+页面侧栏的「出发城市 / 到达城市」从 `core/cities.py` 的 60 个省会/直辖市及非省会重点城市中选择；「换乘城市」从综合交通枢纽或知名旅游城市目录中选择，最多 6 个。自选始终点或不在默认快照覆盖内的组合会在内存中生成动态路线配置（`build_online_route`），没有 `travel_dates` 快照，首次查询会逐段调用 FlyAI 并写入该组合自己的缓存目录，不需要事先手工创建路线包。
+
 ## 本地运行在线查询
 
 Windows 本地需要 Git Bash、旅行规划器的 `run.sh` 和 FlyAI 环境。默认路径可通过环境变量覆盖：
@@ -87,7 +89,7 @@ npm
 
 - 不把 Key 写入仓库；`.streamlit/secrets.toml` 已被 `.gitignore` 忽略，`.streamlit/secrets.toml.example` 只是格式示例；
 - 如果 Streamlit Cloud 未成功安装 Node/npm，或 `npx` 无法访问 npm，页面会提示云端 provider 不可用，不会生成假数据；
-- 查询仍按 `route.json` 的 12 条 `query_legs` 逐条执行，全部成功后写入缓存；
+- 默认沈阳—成都快照路线仍按 `route.json` 的 `query_legs` 执行；自选始终点/换乘组合会按页面选择动态生成 `query_legs`（直达 + 每个换乘城市的往返两段 × 航班/火车），全部成功后写入缓存；
 - 不要把本机 `run.sh` 路径写进云端部署说明，也不要把真实 Key 提交到 GitHub。
 
 ## 测试
@@ -96,7 +98,7 @@ npm
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-`tests/test_online.py` 使用 fake provider 验证：静态快照优先、在线查询写缓存、第二次读缓存、缺失价格保留为空、provider 不可用时报错。测试不会访问真实 API。
+`tests/test_online.py` 使用 fake provider 验证：静态快照优先、在线查询写缓存、第二次读缓存、缺失价格保留为空、provider 不可用时报错。`tests/test_cities.py` 验证城市目录数量/去重、始终点排除与换乘城市数量上限、动态路线查询路段和默认快照路线筛选。测试不会访问真实 API。
 
 ## 当前限制
 
