@@ -49,10 +49,11 @@ def select_primary_schemes(
 ) -> list[tuple[str, Scheme]]:
     """Pick up to three distinct headline schemes by different angles.
 
-    The first is the fastest option; the second minimizes
-    ``price + time_value * duration``; the third prefers a transfer via a
-    configured tourist city.  If a role is unavailable, a neutral remaining
-    candidate fills the slot.
+    The first is the fastest option; the second is the lowest
+    ``price + time_value * duration`` among the remaining schemes (so the
+    three cards stay distinct); the third prefers a transfer via a configured
+    tourist city.  If a role is unavailable, a neutral remaining candidate
+    fills the slot.
     """
     eligible = sorted(
         (scheme for scheme in schemes if _complete(scheme)),
@@ -178,7 +179,7 @@ def recommendation_reasons(
             reasons.append("缺失价格或时长，无法计算综合成本。")
         else:
             reasons.append(
-                f"综合值：按时间价值 ¥{time_value_cny_per_hour:.0f}/小时，"
+                f"综合值：在省时首选之外，按时间价值 ¥{time_value_cny_per_hour:.0f}/小时，"
                 f"综合成本 ¥{cost:.0f}（总价 + 时间价值 × 总耗时）最低。"
             )
     elif role == "路过旅游城市":

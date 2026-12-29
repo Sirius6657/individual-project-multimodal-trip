@@ -164,6 +164,15 @@ class RecommendTests(unittest.TestCase):
         self.assertIn("时间价值", joined)
         self.assertIn("净节省", joined)
 
+    def test_value_role_is_best_remaining_distinct_card(self) -> None:
+        reasons = recommendation_reasons(
+            self.tourist,
+            self.baseline,
+            "综合值首选",
+            time_value_cny_per_hour=30,
+        )
+        self.assertIn("在省时首选之外", " ".join(reasons))
+
     def test_mode_family(self) -> None:
         self.assertEqual(mode_family(self.fastest), "直飞")
         self.assertEqual(mode_family(self.cheapest), "空铁联运")
