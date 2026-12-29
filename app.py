@@ -439,6 +439,7 @@ st.subheader("三个主要可选方案")
 st.caption(
     "按不同的出行侧重点各选一个：省时、综合值、路过旅游城市；"
     "综合值首选 = 在省时首选之外，总价 + 时间价值 × 总耗时 最低（三张卡片不重复）。"
+    "每张卡片给出选择依据、与第二名的差距、相对直飞的价格与时间差、时间价值判断、预算、换乘风险、行程来源。"
     "时间价值只影响综合推荐与“值不值”，不改变票价。空白地点名表示数据源未提供该字段。"
 )
 primary_columns = st.columns(len(primary))
@@ -458,6 +459,8 @@ for column, (role, scheme) in zip(primary_columns, primary):
                 budget=float(budget),
                 tourist_cities=tourist_cities,
                 time_value_cny_per_hour=float(time_value),
+                primary_schemes=primary,
+                all_schemes=schemes,
             ):
                 st.markdown(f"- {reason}")
             st.markdown("**行程与换乘**")
@@ -484,8 +487,12 @@ st.subheader("次选方案")
 if not secondary:
     st.info("当前没有其他可展示的次选方案。")
 else:
-    st.caption("其余候选中总价较低的 6 个，按总价从低到高排列。")
+    st.caption(
+        "其余候选中总价较低的 6 个，按总价从低到高排列；"
+        "表中展示理由摘要，完整理由见下方展开区。"
+    )
     secondary_rows: list[dict] = []
+    secondary_reason_map: dict[str, list[str]] = {}
     for scheme in secondary:
         comparison = compare_to_baseline(scheme, baseline)
         analysis = time_value_analysis(scheme, baseline, float(time_value))
@@ -496,6 +503,18 @@ else:
             budget=float(budget),
             tourist_cities=tourist_cities,
             time_value_cny_per_hour=float(time_value),
+            primary_schemes=primary,
+            all_schemes=schemes,
+            secondary_pool=secondary,
+        )
+        secondary_reason_map[scheme.scheme_id] = reasons
+        summary_parts = [
+            reason
+            for reason in reasons
+            if reason.startswith(("次选定位：", "仍值得关注：", "在次选中的位置："))
+        ]
+        reason_summary = (
+            "；".join(summary_parts[:2]) if summary_parts else (reasons[0] if reasons else "")
         )
         extra_time = comparison.get("extra_time_min")
         net_saving = analysis.get("net_saving_cny")
@@ -533,10 +552,15 @@ else:
                 "时间价值结论": verdict_map.get(str(analysis.get("verdict")), "无法计算"),
                 "换乘点": "、".join(leg.destination for leg in scheme.legs[:-1]) or "无",
                 "预算内": "是" if scheme.total_price_cny <= float(budget) else "否",
-                "简要理由": "；".join(reasons[:2]),
+                "理由摘要": reason_summary,
             }
         )
     st.dataframe(pd.DataFrame(secondary_rows), width="stretch", hide_index=True)
+    with st.expander("次选方案完整推荐理由"):
+        for scheme in secondary:
+            st.markdown(f"**{scheme_label(scheme)}**")
+            for reason in secondary_reason_map.get(scheme.scheme_id, []):
+                st.markdown(f"- {reason}")
     with st.expander("次选方案查询链接"):
         for scheme in secondary:
             st.markdown(f"**{scheme_label(scheme)}**")

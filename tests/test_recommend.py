@@ -173,6 +173,65 @@ class RecommendTests(unittest.TestCase):
         )
         self.assertIn("在省时首选之外", " ".join(reasons))
 
+    def test_reasons_include_runner_up_itinerary_and_source(self) -> None:
+        reasons = recommendation_reasons(
+            self.fastest,
+            self.baseline,
+            "省时首选",
+            time_value_cny_per_hour=30,
+            all_schemes=[self.fastest, self.cheapest, self.tourist],
+            primary_schemes=[("省时首选", self.fastest)],
+        )
+        joined = " ".join(reasons)
+        self.assertIn("第二快方案", joined)
+        self.assertIn("行程：", joined)
+        self.assertIn("数据来源与提醒", joined)
+        self.assertIn("直飞基准", joined)
+        self.assertIn("时间价值", joined)
+
+    def test_secondary_reasons_explain_positioning_and_rank(self) -> None:
+        reasons = recommendation_reasons(
+            self.cheapest,
+            self.baseline,
+            "次选",
+            budget=1000,
+            tourist_cities=["北京", "西安"],
+            time_value_cny_per_hour=30,
+            primary_schemes=[("省时首选", self.fastest), ("综合值首选", self.tourist)],
+            secondary_pool=[self.cheapest, self.tourist],
+            all_schemes=[self.fastest, self.cheapest, self.tourist],
+        )
+        joined = " ".join(reasons)
+        self.assertIn("次选定位", joined)
+        self.assertIn("主要因为", joined)
+        self.assertIn("仍值得关注", joined)
+        self.assertIn("在次选中的位置", joined)
+
+    def test_missing_baseline_is_explicit(self) -> None:
+        reasons = recommendation_reasons(self.fastest, None, "省时首选")
+        joined = " ".join(reasons)
+        self.assertIn("缺少完整的直飞基准", joined)
+        self.assertNotIn("贵 ¥0", joined)
+
+    def test_zero_time_value_does_not_claim_time_verdict(self) -> None:
+        reasons = recommendation_reasons(
+            self.cheapest,
+            self.fastest,
+            "综合值首选",
+            time_value_cny_per_hour=0,
+            all_schemes=[self.fastest, self.cheapest, self.tourist],
+            primary_schemes=[("省时首选", self.fastest)],
+        )
+        joined = " ".join(reasons)
+        self.assertIn("只比较现金成本", joined)
+        self.assertNotIn("净节省", joined)
+
+    def test_baseline_does_not_say_zero_difference_is_expensive(self) -> None:
+        reasons = recommendation_reasons(self.fastest, self.baseline, "省时首选")
+        joined = " ".join(reasons)
+        self.assertNotIn("贵 ¥0", joined)
+        self.assertIn("当前方案即该直飞基准", joined)
+
     def test_mode_family(self) -> None:
         self.assertEqual(mode_family(self.fastest), "直飞")
         self.assertEqual(mode_family(self.cheapest), "空铁联运")
