@@ -112,18 +112,30 @@ with st.sidebar:
     st.caption(
         f"始终点候选共 {len(CITY_NAMES)} 个：省会/直辖市 + 非省会重点城市。"
     )
-    selected_hubs = st.multiselect(
-        "换乘城市（最多 6 个）",
-        HUB_NAMES,
-        default=default_hubs_for(origin, destination),
-        format_func=lambda city: f"{city}（{HUB_CATEGORY.get(city, '换乘城市')}）",
-        help="综合交通枢纽或知名旅游城市；与始终点相同的城市会自动忽略。",
+    auto_hubs = default_hubs_for(origin, destination)
+    customize_hubs = st.checkbox(
+        "手动调整换乘城市",
+        value=False,
+        help="默认按始终点自动选择换乘城市；需要修改时再勾选。",
     )
-    if len(selected_hubs) > MAX_HUBS:
-        st.warning(f"最多选择 {MAX_HUBS} 个换乘城市，将使用前 {MAX_HUBS} 个。")
-    hubs = normalize_hubs(origin, destination, selected_hubs)
-    if hubs != list(selected_hubs):
-        st.caption("已自动处理与始终点相同的换乘城市，或超出上限的选择。")
+    if customize_hubs:
+        selected_hubs = st.multiselect(
+            "换乘城市（最多 6 个）",
+            HUB_NAMES,
+            default=auto_hubs,
+            key=f"hub_selector:{origin}:{destination}",
+            format_func=lambda city: f"{city}（{HUB_CATEGORY.get(city, '换乘城市')}）",
+            help="综合交通枢纽或知名旅游城市；与始终点相同的城市会自动忽略。",
+        )
+        if len(selected_hubs) > MAX_HUBS:
+            st.warning(f"最多选择 {MAX_HUBS} 个换乘城市，将使用前 {MAX_HUBS} 个。")
+        hubs = normalize_hubs(origin, destination, selected_hubs)
+        if hubs != list(selected_hubs):
+            st.caption("已自动处理与始终点相同的换乘城市，或超出上限的选择。")
+    else:
+        hubs = normalize_hubs(origin, destination, auto_hubs)
+        hub_text = "、".join(hubs) if hubs else "无（仅直达）"
+        st.caption(f"换乘城市（自动）：{hub_text}")
     snapshot_ok = (
         origin == base_route.get("origin", {}).get("city")
         and destination == base_route.get("destination", {}).get("city")
