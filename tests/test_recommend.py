@@ -133,11 +133,19 @@ class RecommendTests(unittest.TestCase):
         primary = select_primary_schemes(
             [self.tourist, self.cheapest, self.fastest],
             tourist_cities=["北京", "西安"],
+            time_value_cny_per_hour=1000,
         )
         self.assertEqual(len(primary), 3)
         roles = [role for role, _ in primary]
-        self.assertEqual(roles, ["省时首选", "性价比首选", "路过旅游城市"])
+        self.assertEqual(roles, ["省时首选", "综合值首选", "路过旅游城市"])
         self.assertEqual(len({scheme.scheme_id for _, scheme in primary}), 3)
+
+    def test_time_value_changes_value_role(self) -> None:
+        schemes = [self.tourist, self.cheapest, self.fastest]
+        low_value = dict(select_primary_schemes(schemes, time_value_cny_per_hour=0))
+        high_value = dict(select_primary_schemes(schemes, time_value_cny_per_hour=300))
+        self.assertEqual(low_value["综合值首选"].scheme_id, "cheapest")
+        self.assertEqual(high_value["综合值首选"].scheme_id, "tourist")
 
     def test_reasons_are_concrete(self) -> None:
         reasons = recommendation_reasons(
@@ -146,12 +154,15 @@ class RecommendTests(unittest.TestCase):
             "路过旅游城市",
             budget=1000,
             tourist_cities=["北京", "西安"],
+            time_value_cny_per_hour=30,
         )
         joined = " ".join(reasons)
         self.assertIn("路过旅游城市", joined)
         self.assertIn("西安", joined)
         self.assertIn("等待 2小时", joined)
         self.assertIn("心理价位", joined)
+        self.assertIn("时间价值", joined)
+        self.assertIn("净节省", joined)
 
     def test_mode_family(self) -> None:
         self.assertEqual(mode_family(self.fastest), "直飞")

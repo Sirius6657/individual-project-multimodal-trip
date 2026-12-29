@@ -6,7 +6,7 @@ from typing import Iterable, Sequence
 
 from .formatting import format_duration, is_rail_high_speed, is_rail_transfer
 from .generator import required_transfer_minutes, transfer_wait_minutes
-from .metrics import compare_to_baseline
+from .metrics import compare_to_baseline, generalized_cost_cny, time_value_analysis
 from .models import Scheme
 
 
@@ -45,15 +45,14 @@ def select_primary_schemes(
     schemes: Iterable[Scheme],
     tourist_cities: Iterable[str] = (),
     limit: int = 3,
-    value_time_factor: float = 1.5,
+    time_value_cny_per_hour: float = 30.0,
 ) -> list[tuple[str, Scheme]]:
     """Pick up to three distinct headline schemes by different angles.
 
-    Roles are deliberately not based on the linear time-value score.  The
-    first is the fastest option; the second is the cheapest among options no
-    more than ``value_time_factor`` times slower than the fastest; the third
-    prefers a transfer via a configured tourist city.  If a role is
-    unavailable, a neutral remaining candidate fills the slot.
+    The first is the fastest option; the second minimizes
+    ``price + time_value * duration``; the third prefers a transfer via a
+    configured tourist city.  If a role is unavailable, a neutral remaining
+    candidate fills the slot.
     """
     eligible = sorted(
         (scheme for scheme in schemes if _complete(scheme)),
@@ -97,16 +96,17 @@ def select_primary_schemes(
         scheme.total_duration_min,
         scheme.scheme_id,
     )
-    fastest_duration = fastest.total_duration_min
-    implied_limit = float(value_time_factor) * float(fastest_duration)
-    reasonable = [
-        scheme
-        for scheme in eligible
-        if scheme.total_duration_min is not None
-        and scheme.total_duration_min <= implied_limit
-    ]
-    if not take("性价比首选", reasonable, cheapest_key):
-        take("性价比首选", eligible, cheapest_key)
+    def generalized_key(scheme: Scheme) -> tuple[float, float, float, str]:
+        cost = generalized_cost_cny(scheme, time_value_cny_per_hour)
+        return (
+            cost if cost is not None else float("inf"),
+            scheme.total_price_cny if scheme.total_price_cny is not None else float("inf"),
+            scheme.total_duration_min if scheme.total_duration_min is not None else float("inf"),
+            scheme.scheme_id,
+        )
+
+    if not take("综合值首选", eligible, generalized_key):
+        take("综合值首选", eligible, cheapest_key)
 
     tourist_links = [
         scheme
@@ -160,6 +160,7 @@ def recommendation_reasons(
     *,
     budget: float | None = None,
     tourist_cities: Iterable[str] = (),
+    time_value_cny_per_hour: float = 30.0,
 ) -> list[str]:
     """Return short reasons that point to concrete facts, not hidden scores."""
     reasons: list[str] = []
@@ -171,8 +172,15 @@ def recommendation_reasons(
     duration_text = format_duration(duration)
     if role == "省时首选":
         reasons.append(f"省时间：总耗时约 {duration_text}，是当前可行方案中最短的。")
-    elif role == "性价比首选":
-        reasons.append(f"性价比高：总价 ¥{price:.0f}，是在相对较快方案中优先选出的低价选项。")
+    elif role in ("综合值首选", "性价比首选"):
+        cost = generalized_cost_cny(scheme, time_value_cny_per_hour)
+        if cost is None:
+            reasons.append("缺失价格或时长，无法计算综合成本。")
+        else:
+            reasons.append(
+                f"综合值：按时间价值 ¥{time_value_cny_per_hour:.0f}/小时，"
+                f"综合成本 ¥{cost:.0f}（总价 + 时间价值 × 总耗时）最低。"
+            )
     elif role == "路过旅游城市":
         tourist = set(tourist_cities)
         passed = [city for city in transfer_cities(scheme) if city in tourist]
@@ -207,6 +215,33 @@ def recommendation_reasons(
             )
         elif extra > 0:
             reasons.append(f"比最低价直飞多花约 {format_duration(extra)}，省钱不明显。")
+
+    if scheme.scheme_id != baseline.scheme_id and saving is not None and extra is not None:
+        analysis = time_value_analysis(scheme, baseline, time_value_cny_per_hour)
+        net = analysis.get("net_saving_cny")
+        if net is not None:
+            verdict = analysis.get("verdict")
+            if verdict == "no_extra_time":
+                reasons.append(
+                    f"按你的时间价值 ¥{time_value_cny_per_hour:.0f}/小时："
+                    f"不增加旅行时间且省 ¥{saving:.0f}，综合更优。"
+                )
+            else:
+                verdict_text = {
+                    "worth": "值得",
+                    "even": "持平",
+                    "not_worth": "不值得",
+                }.get(str(verdict), "无法判断")
+                net_text = f"{'+' if net >= 0 else '-'}¥{abs(net):.0f}"
+                break_even = analysis.get("break_even_time_value_cny_per_hour")
+                break_text = ""
+                if isinstance(break_even, (int, float)) and break_even > 0:
+                    break_text = f"，临界时间价值 ¥{break_even:.0f}/小时"
+                reasons.append(
+                    f"按你的时间价值 ¥{time_value_cny_per_hour:.0f}/小时："
+                    f"时间成本 ¥{analysis.get('time_cost_cny', 0):.0f}，"
+                    f"净节省 {net_text}{break_text}（{verdict_text}）。"
+                )
 
     if len(scheme.legs) > 1:
         for statement in transfer_text(scheme):

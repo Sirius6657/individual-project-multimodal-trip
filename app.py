@@ -31,7 +31,7 @@ from core.generator import (
     transfer_wait_minutes,
 )
 from core.loader import DEFAULT_ROUTE_DIR
-from core.metrics import compare_to_baseline
+from core.metrics import compare_to_baseline, time_value_analysis
 from core.models import Scheme
 from core.online import (
     FlyAICliProvider,
@@ -225,7 +225,7 @@ with st.sidebar:
         min_value=0.0,
         value=30.0,
         step=5.0,
-        help="当前版本暂保留该参数，主推方案暂不按它排序；后续再调整。",
+        help="你愿意为节省 1 小时总行程额外支付多少钱；用于计算综合成本和“值不值”，不改变票价，也不替代预算。",
     )
     max_transfers = st.slider(
         "最多换乘次数",
@@ -234,7 +234,7 @@ with st.sidebar:
         value=1,
         help="0=只看直达；1=允许一次换乘。",
     )
-    st.caption("当前版本的主推方案不按时间价值排序；时间价值参数仅暂时保留。")
+    st.caption("时间价值只用于综合推荐和“值不值”判断；预算仍是独立条件。")
     st.divider()
     st.caption("路线：" + str(route.get("title", route.get("route_id", "-"))))
     st.caption("数据版本：" + str(route.get("data_version", "-")))
@@ -397,6 +397,7 @@ for scheme in schemes:
     if scheme.total_price_cny is None or scheme.total_duration_min is None:
         continue
     comparison = compare_to_baseline(scheme, baseline)
+    analysis = time_value_analysis(scheme, baseline, float(time_value))
     saving = comparison["saving_cny"]
     extra_time = comparison["extra_time_min"]
     rows.append(
@@ -408,6 +409,12 @@ for scheme in schemes:
             "total_duration_h": scheme.total_duration_min / 60.0,
             "saving_cny": saving,
             "extra_time_h": extra_time / 60.0 if extra_time is not None else None,
+            "time_cost_cny": analysis.get("time_cost_cny"),
+            "net_saving_cny": analysis.get("net_saving_cny"),
+            "break_even_time_value_cny_per_hour": analysis.get(
+                "break_even_time_value_cny_per_hour"
+            ),
+            "time_value_verdict": analysis.get("verdict"),
             "within_budget": scheme.total_price_cny <= float(budget),
         }
     )
@@ -418,16 +425,21 @@ if not rows:
 
 df = pd.DataFrame(rows)
 tourist_cities = route.get("tourist_cities", [])
-primary = select_primary_schemes(schemes, tourist_cities, limit=3)
+primary = select_primary_schemes(
+    schemes,
+    tourist_cities,
+    limit=3,
+    time_value_cny_per_hour=float(time_value),
+)
 if not primary:
     st.error("当前没有完整价格与时长的可用主推方案。")
     st.stop()
 
 st.subheader("三个主要可选方案")
 st.caption(
-    "按不同的出行侧重点各选一个：省时、性价比、路过旅游城市；"
-    "性价比 = 在总耗时不超过最快方案 1.5 倍的候选中选总价最低。"
-    "不是用单一综合分数排序。空白地点名表示数据源未提供该字段。"
+    "按不同的出行侧重点各选一个：省时、综合值、路过旅游城市；"
+    "综合值首选 = 总价 + 时间价值 × 总耗时 最低。"
+    "时间价值只影响综合推荐与“值不值”，不改变票价。空白地点名表示数据源未提供该字段。"
 )
 primary_columns = st.columns(len(primary))
 for column, (role, scheme) in zip(primary_columns, primary):
@@ -445,6 +457,7 @@ for column, (role, scheme) in zip(primary_columns, primary):
                 role,
                 budget=float(budget),
                 tourist_cities=tourist_cities,
+                time_value_cny_per_hour=float(time_value),
             ):
                 st.markdown(f"- {reason}")
             st.markdown("**行程与换乘**")
@@ -475,13 +488,25 @@ else:
     secondary_rows: list[dict] = []
     for scheme in secondary:
         comparison = compare_to_baseline(scheme, baseline)
+        analysis = time_value_analysis(scheme, baseline, float(time_value))
         reasons = recommendation_reasons(
             scheme,
             baseline,
             "次选",
             budget=float(budget),
             tourist_cities=tourist_cities,
+            time_value_cny_per_hour=float(time_value),
         )
+        extra_time = comparison.get("extra_time_min")
+        net_saving = analysis.get("net_saving_cny")
+        break_even = analysis.get("break_even_time_value_cny_per_hour")
+        verdict_map = {
+            "worth": "值得",
+            "even": "持平",
+            "not_worth": "不值得",
+            "no_extra_time": "不增加时间",
+            "unavailable": "无法计算",
+        }
         secondary_rows.append(
             {
                 "方案": f"{mode_family(scheme)} · {scheme.scheme_id}",
@@ -493,6 +518,19 @@ else:
                     if comparison.get("saving_cny") is not None
                     else None
                 ),
+                "额外耗时": format_duration(extra_time) if extra_time is not None else None,
+                "时间成本(元)": (
+                    round(float(analysis["time_cost_cny"]), 1)
+                    if analysis.get("time_cost_cny") is not None
+                    else None
+                ),
+                "净节省(元)": round(float(net_saving), 1) if net_saving is not None else None,
+                "临界时间价值(元/小时)": (
+                    round(float(break_even), 1)
+                    if break_even is not None and float(break_even) > 0
+                    else None
+                ),
+                "时间价值结论": verdict_map.get(str(analysis.get("verdict")), "无法计算"),
                 "换乘点": "、".join(leg.destination for leg in scheme.legs[:-1]) or "无",
                 "预算内": "是" if scheme.total_price_cny <= float(budget) else "否",
                 "简要理由": "；".join(reasons[:2]),
